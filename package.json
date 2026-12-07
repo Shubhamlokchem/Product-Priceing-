@@ -4,6 +4,7 @@
   "scripts": {
     "postinstall": "cd server && npm install",
     "start": "cd server && npm start",
+    "build": "cd client && npm install && npm run build && cd .. && node -e \"const fs=require('fs');fs.rmSync('build',{recursive:true,force:true});fs.cpSync('client/build','build',{recursive:true})\"",
     "install-all": "cd server && npm install && cd ../client && npm install",
     "dev": "start cmd /k \"cd server && npm run dev\" && start cmd /k \"cd client && npm start\"",
     "start:server": "cd server && npm run dev",
