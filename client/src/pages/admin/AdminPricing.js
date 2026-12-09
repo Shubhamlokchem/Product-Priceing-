@@ -81,12 +81,22 @@ const BOARD_DAYS = 3; // a price stays on the TV boards for this many days, then
 
 // Proper case for TV boards: "ADIPIC ACID" -> "Adipic Acid", "1-BROMO 3-CHLORO" -> "1-Bromo 3-Chloro".
 // Short codes stay in capitals (USA, UK, BASF, KH, PVC …); numbers / % / ₹ are untouched.
-const KEEP_CAPS = new Set(['ISO','USA','UK','UAE','EU','KSA','BASF','KH','LG','SK','SKC','INEOS','PVC','PET','HDPE','LDPE','LLDPE','PP','PE','MEG','DEG','TEG','IPA','MEK','DMF','DMSO','THF','EDTA','PEG','PPG','LAB','LABSA','SLES','SLS','CAS','HSN','FOB','CIF','CFR','EXW','GST','DCS','LR','AR','IP','BP','USP','EP','NF','JP']);
+const KEEP_CAPS = new Set(['ISO','USA','UK','UAE','EU','KSA','BASF','KH','LG','SK','SKC','INEOS','PVC','PET','HDPE','LDPE','LLDPE','PP','PE','MEG','DEG','TEG','IPA','MEK','DMF','DMSO','THF','EDTA','PEG','PPG','LAB','LABSA','SLES','SLS','CAS','HSN','FOB','CIF','CFR','EXW','GST','DCS','LR','AR','IP','BP','USP','EP','NF','JP','AM','PM']);
 const properCase = (v) => String(v ?? '').replace(/[A-Za-z][A-Za-z']*/g, w => {
  const up = w.toUpperCase();
  if (KEEP_CAPS.has(up)) return up;
  return up.charAt(0) + up.slice(1).toLowerCase();
 });
+
+// "09 Dec 10:45 AM" — date + time the price was last saved (shown on Price Board 2).
+// Falls back to the date only when there is no saved time.
+const fmtDateTime = (updatedAt, date) => {
+ if (!updatedAt) return fmtDate(date);
+ const dt = new Date(updatedAt);
+ if (isNaN(dt)) return fmtDate(date);
+ const time = dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+ return `${fmtDate(updatedAt)} ${time}`;
+};
 
 const fmtDate = (d) => {
  if (!d) return null;
@@ -499,7 +509,7 @@ export default function AdminPricing() {
    { h: 'MARKET ₹', get: it => it.price.toLocaleString(), w: ['120px', '80px'], always: true, align: 'right', price: true },
    { h: 'TARGET ₹', get: it => tgtOf(it), w: ['110px', '76px'], align: 'right', st: { color: '#c4b5fd', fontWeight: 400 } },
    { h: 'UNIT',    get: it => it.product.unit,        w: ['70px', '46px'],  always: true, align: 'center', st: { color: '#93c5fd' } },
-   { h: 'LAST UPDATE', get: it => fmtDate(it.updatedAt || it.date), w: ['90px', '58px'], always: true, align: 'center', date: true },
+   { h: 'LAST UPDATE', get: it => fmtDateTime(it.updatedAt, it.date), w: ['150px', '96px'], always: true, align: 'center', date: true },
   ];
   // A column with no data in any product is hidden (checked across the whole board, so screens stay consistent)
   const cols2 = DEF2.filter(d => d.always || rows2.some((it, i) => { const v = d.get(it, i + 1); return v !== '' && v !== null && v !== undefined; }));

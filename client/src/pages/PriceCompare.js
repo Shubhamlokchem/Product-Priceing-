@@ -289,7 +289,7 @@ export default function PriceCompare({ adminMode }) {
 
     {/* Mode toggle */}
     <div style={{ display: 'flex', background: '#f3f4f6', borderRadius: 8, padding: 3, gap: 2, flexShrink: 0 }}>
-     <button style={selStyle('same')} onClick={() => { setMode('same'); setSelected([]); }}>Same Product</button>
+     <button style={selStyle('same')} onClick={() => setMode('same')}>Same Product</button>
      <button style={selStyle('diff')} onClick={() => { setMode('diff'); setSelProduct(''); setHistory([]); }}>Diff Products</button>
     </div>
 

@@ -19,7 +19,25 @@ app.use('/api/prices',   priceRoutes);
 app.use('/api/queries',  queryRoutes);
 app.use('/api/settings', settingRoutes);
 
-app.get('/', (req, res) => res.json({ message: 'PricingHub API running', database: mongoose.connection.readyState === 1 ? 'connected' : 'not connected' }));
+// Health check (also used to see if the database is connected)
+const health = (req, res) => res.json({ message: 'PricingHub API running', database: mongoose.connection.readyState === 1 ? 'connected' : 'not connected' });
+app.get('/api', health);
+app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found' }));
+
+// ── Frontend: one Render service serves both the API and the React app ───────
+// `npm run build` (repo root) builds the client into ./build. If a build is found it is served
+// here, and every non-API path returns index.html so React Router pages work on refresh.
+const path = require('path');
+const fs = require('fs');
+const BUILD_DIR = [path.join(__dirname, '..', 'build'), path.join(__dirname, '..', 'client', 'build')]
+  .find(d => fs.existsSync(path.join(d, 'index.html')));
+if (BUILD_DIR) {
+  app.use(express.static(BUILD_DIR));
+  app.get('*', (req, res) => res.sendFile(path.join(BUILD_DIR, 'index.html')));
+  console.log('Serving frontend from ' + BUILD_DIR);
+} else {
+  app.get('/', health);   // API-only (no frontend build found)
+}
 
 // ── Drop stale indexes from old schema ───────────────────────────────────────
 async function dropStaleIndexes() {
