@@ -608,7 +608,11 @@ export default function AdminPricing() {
              ...(cellFs(d, ci, properCase(String(d.get(it, srNo) || '—'))) ? { fontSize: cellFs(d, ci, properCase(String(d.get(it, srNo) || '—'))) } : {}),
              ...(d.price ? { color: '#4ade80', fontWeight: 400, fontSize: FS + 2 } : {}),
              ...(d.date ? { color: isToday ? '#4ade80' : '#fbbf24' } : {}) }}>
-            {d.get(it, srNo) ? properCase(String(d.get(it, srNo))) : <span style={{ color: 'rgba(147,197,253,0.35)' }}>—</span>}
+            {d.date && d.get(it, srNo) ? (() => {
+             // date in normal size, time a little smaller: "09 Dec 10:45 AM"
+             const [dd, mm, ...t] = String(d.get(it, srNo)).split(' ');
+             return <>{dd} {mm}{t.length > 0 && <span style={{ fontSize: '0.72em', marginLeft: '0.35em' }}>{t.join(' ')}</span>}</>;
+            })() : d.get(it, srNo) ? properCase(String(d.get(it, srNo))) : <span style={{ color: 'rgba(147,197,253,0.35)' }}>—</span>}
             {d.price && <TrendArrow item={it} />}
            </div>
           ))}

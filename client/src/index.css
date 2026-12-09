@@ -31,3 +31,13 @@ a { text-decoration: none; color: inherit; }
 .mp-table th, .mp-table td { text-align: center; }
 .mp-table td input:not([type="checkbox"]), .mp-table td .price-input { text-align: center; }
 .mp-table td input[placeholder="Note"] { text-align: left; }
+
+/* Manage Products: save button feedback (spinner while saving, green pop when saved) */
+@keyframes save-spin { to { transform: rotate(360deg); } }
+.save-spin { animation: save-spin 0.7s linear infinite; }
+@keyframes save-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.save-pop { animation: save-pop 0.45s ease-out; }
+
+/* Manage Products: rename pencil only shows when the mouse is over the group name row */
+.group-head .group-rename { opacity: 0; transition: opacity 0.15s; }
+.group-head:hover .group-rename { opacity: 1; }

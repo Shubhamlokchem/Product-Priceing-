@@ -302,15 +302,29 @@ export default function AdminProducts() {
  };
 
  // Save price for a single row
+ // Save price for a single row — no page reload: the row updates in place and the
+ // save button shows a spinner, then a green tick, so you can see it was saved.
+ const [rowStatus, setRowStatus] = useState({}); // { productId: 'saving' | 'saved' | 'error' }
+ const setStatus = (id, st) => setRowStatus(m => ({ ...m, [id]: st }));
  const saveRowPrice = async (productId) => {
+ if (rowStatus[productId] === 'saving') return;
  const raw = priceMap[productId]?.price;
  const prod = products.find(x => x._id === productId);
  if (prod && !confirmBigChanges([{ product: prod, price: (raw !== '' && raw !== undefined && raw !== null) ? parseFloat(raw) : null }])) return;
+ setStatus(productId, 'saving');
  try {
-  await api.post('/prices', { productId, price: (raw !== '' && raw !== undefined) ? parseFloat(raw) : null, cost: priceMap[productId]?.cost ?? null, ...parseTarget(priceMap[productId]?.target, raw), notes: priceMap[productId]?.notes || '', ex: priceMap[productId]?.ex || '', date });
-  setMsg({ type: 'success', text: 'Price saved!' });
-  loadData(true);
- } catch (err) { setMsg({ type: 'error', text: err.response?.data?.message || 'Save failed' }); }
+  const { data: e } = await api.post('/prices', { productId, price: (raw !== '' && raw !== undefined) ? parseFloat(raw) : null, cost: priceMap[productId]?.cost ?? null, ...parseTarget(priceMap[productId]?.target, raw), notes: priceMap[productId]?.notes || '', ex: priceMap[productId]?.ex || '', date });
+  // update just this row with what the server saved
+  setPriceMap(m => ({ ...m, [productId]: { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', updatedAt: e.updatedAt || null, entryDate: e.date || date, isLatest: false } }));
+  setOrigMap(m => ({ ...m, [productId]: e.price }));
+  if (e.price != null) setRefMap(m => ({ ...m, [productId]: { price: Number(e.price), date: e.date } }));
+  setStatus(productId, 'saved');
+  setTimeout(() => setRowStatus(m => (m[productId] === 'saved' ? { ...m, [productId]: undefined } : m)), 1800);
+ } catch (err) {
+  setStatus(productId, 'error');
+  setMsg({ type: 'error', text: err.response?.data?.message || 'Save failed' });
+  setTimeout(() => setRowStatus(m => (m[productId] === 'error' ? { ...m, [productId]: undefined } : m)), 2500);
+ }
  };
 
  // Bulk actions on selected products
@@ -893,7 +907,7 @@ export default function AdminProducts() {
   return (
   <div key={group} style={{ marginBottom: 5, border: `1px solid ${isOpen ? '#c7d7fa' : '#e8ecf3'}`, borderLeft: `4px solid ${accent}`, borderRadius: 9, overflow: 'hidden', background: '#fff', boxShadow: isOpen ? '0 3px 12px rgba(26,58,107,0.08)' : 'none' }}>
    {/* Group header */}
-   <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', cursor: 'pointer', background: isOpen ? '#f3f7ff' : '#fff', borderBottom: isOpen ? '1px solid #e5e7eb' : 'none', transition: 'background 0.15s' }}
+   <div className="group-head" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', cursor: 'pointer', background: isOpen ? '#f3f7ff' : '#fff', borderBottom: isOpen ? '1px solid #e5e7eb' : 'none', transition: 'background 0.15s' }}
     onMouseEnter={e => { if (!isOpen) e.currentTarget.style.background = '#f8faff'; }}
     onMouseLeave={e => { if (!isOpen) e.currentTarget.style.background = '#fff'; }}>
     {/* Group checkbox — selects all products in this group */}
@@ -915,8 +929,7 @@ export default function AdminProducts() {
      <polyline points="9 18 15 12 9 6"/>
     </svg>
     <span style={{ fontWeight: 700, color: '#1a3a6b', fontSize: 13 }}>{group}</span>
-    <span style={{ fontSize: 11, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 999 }}>{items.length}</span>
-    <button type="button" title="Rename this group (fix spelling)" onClick={e => { e.stopPropagation(); renameGroup(group); }}
+    <button type="button" className="group-rename" title="Rename this group (fix spelling)" onClick={e => { e.stopPropagation(); renameGroup(group); }}
      style={{ display: 'flex', alignItems: 'center', padding: '2px 5px', border: '1px solid transparent', borderRadius: 5, background: 'transparent', color: '#94a3b8', cursor: 'pointer' }}
      onMouseEnter={e => { e.currentTarget.style.color = '#1a3a6b'; e.currentTarget.style.borderColor = '#c7d7fa'; }}
      onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = 'transparent'; }}>
@@ -1051,7 +1064,20 @@ export default function AdminProducts() {
                style={{ padding: '4px 6px', display: 'flex', alignItems: 'center', background: p.starred ? '#fef3c7' : '#fff', border: `1.5px solid ${p.starred ? '#f59e0b' : '#e5e7eb'}`, borderRadius: 6, cursor: 'pointer' }}>
                <svg width="15" height="15" viewBox="0 0 24 24" fill={p.starred ? '#f59e0b' : 'none'} stroke={p.starred ? '#f59e0b' : '#9ca3af'} strokeWidth="2" strokeLinejoin="round"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.3 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2" /></svg>
               </button>
-              <button title="Save price" className="btn btn-sm btn-accent" style={{ padding: '5px 8px', display: 'flex', alignItems: 'center' }} onClick={() => saveRowPrice(p._id)}><IconCheck /></button>
+              {(() => {
+               const st = rowStatus[p._id];
+               const bg = st === 'saved' ? '#16a34a' : st === 'error' ? '#dc2626' : undefined;
+               return (
+                <button title={st === 'saving' ? 'Saving…' : st === 'saved' ? 'Saved' : st === 'error' ? 'Not saved — try again' : 'Save price'}
+                 className={`btn btn-sm btn-accent ${st === 'saved' ? 'save-pop' : ''}`} disabled={st === 'saving'}
+                 style={{ padding: '5px 8px', display: 'flex', alignItems: 'center', ...(bg ? { background: bg, boxShadow: `0 0 0 3px ${bg}33` } : {}) }}
+                 onClick={() => saveRowPrice(p._id)}>
+                 {st === 'saving'
+                  ? <svg className="save-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+                  : st === 'error' ? <IconX /> : <IconCheck />}
+                </button>
+               );
+              })()}
               <button title="Edit product details" className="btn btn-sm btn-primary" style={{ padding: '5px 8px', display: 'flex', alignItems: 'center' }} onClick={() => { setEditingId(p._id); setEditMap(m => ({ ...m, [p._id]: { make: p.make, coo: p.coo, grade: p.grade, purity: p.purity, itemPackage: p.itemPackage, unit: p.unit } })); }}><IconEdit /></button>
               <button title="Add variant" className="btn btn-sm" style={{ background: '#f0fff4', color: '#16a34a', border: '1.5px solid #86efac', padding: '5px 8px', display: 'flex', alignItems: 'center' }} onClick={() => { setAddingInGroup(addingInGroup === group ? null : group); setInlineForm({ make: '', coo: '', grade: '', purity: '', itemPackage: '', unit: 'kg', price: '', cost: '', target: '', notes: '', ex: '' }); }}><IconPlus /></button>
               <button title="Delete product" className="btn btn-sm btn-danger" style={{ padding: '5px 8px', display: 'flex', alignItems: 'center' }} onClick={() => deleteProduct(p._id)}><IconTrash /></button>
