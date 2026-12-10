@@ -125,15 +125,15 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
   document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
  }, [showExport]);
 
- const chip = (extra = {}) => ({ display: 'inline-flex', alignItems: 'center', gap: 8, height: 36, padding: '0 12px', borderRadius: 12, whiteSpace: 'nowrap',
+ const chip = (extra = {}) => ({ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 10px', borderRadius: 10, whiteSpace: 'nowrap',
   background: 'linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06))', border: '1px solid rgba(255,255,255,0.16)',
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px rgba(0,0,0,0.18)', ...extra });
- const roundB = { width: 26, height: 26, borderRadius: 8, border: 'none', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1, padding: 0, transition: 'background .15s' };
- const iconB = () => ({ ...roundB, width: 36, height: 36, borderRadius: 12, background: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.07))', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 4px 12px rgba(0,0,0,0.18)' });
+ const roundB = { width: 22, height: 22, borderRadius: 7, border: 'none', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 13, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1, padding: 0, transition: 'background .15s' };
+ const iconB = () => ({ ...roundB, width: 30, height: 30, borderRadius: 10, background: 'linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.07))', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 4px 12px rgba(0,0,0,0.18)' });
  const hov = bg => ({ onMouseEnter: e => { const el = e.currentTarget; el.dataset.bg = el.style.background; el.style.background = bg; }, onMouseLeave: e => { const el = e.currentTarget; el.style.background = el.dataset.bg || ''; } });
 
  // small countdown ring (refresh / page flip)
- const Ring = ({ value, total, color, size = 22 }) => {
+ const Ring = ({ value, total, color, size = 18 }) => {
   const r = (size - 4) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, value / total));
   return (
    <span style={{ position: 'relative', width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -141,7 +141,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="2.5" />
      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - f)} style={{ transition: 'stroke-dashoffset 1s linear' }} />
     </svg>
-    <span style={{ fontSize: 9.5, fontWeight: 900, color, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+    <span style={{ fontSize: 8.5, fontWeight: 900, color, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
    </span>
   );
  };
@@ -167,46 +167,46 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
 
     {/* LIVE count */}
     <span style={chip({ background: 'linear-gradient(180deg, rgba(34,197,94,0.28), rgba(34,197,94,0.12))', border: '1px solid rgba(74,222,128,0.45)' })} title="Products on the board">
-     <span style={{ width: 9, height: 9, borderRadius: 99, background: '#4ade80', boxShadow: '0 0 10px #4ade80', animation: 'tvpulse 1.4s infinite' }} />
-     <span style={{ fontSize: 15, fontWeight: 900, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{live}</span>
-     <span style={{ fontSize: 10.5, fontWeight: 900, color: '#86efac', letterSpacing: 1.2 }}>LIVE</span>
+     <span style={{ width: 7, height: 7, borderRadius: 99, background: '#4ade80', boxShadow: '0 0 10px #4ade80', animation: 'tvpulse 1.4s infinite' }} />
+     <span style={{ fontSize: 13, fontWeight: 900, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{live}</span>
+     <span style={{ fontSize: 9.5, fontWeight: 900, color: '#86efac', letterSpacing: 1 }}>LIVE</span>
     </span>
 
     {/* auto refresh */}
-    <span style={chip({ padding: '0 10px 0 8px' })} title="Prices refresh automatically">
+    <span style={chip({ padding: '0 8px 0 6px' })} title="Prices refresh automatically">
      <Ring value={countdown} total={REFRESH_SEC} color={countdown <= 2 ? '#fca5a5' : '#7dd3fc'} />
-     <span style={{ fontSize: 10.5, fontWeight: 800, color: '#bae6fd', letterSpacing: 0.8 }}>REFRESH</span>
+     <span style={{ fontSize: 9.5, fontWeight: 800, color: '#bae6fd', letterSpacing: 0.6 }}>REFRESH</span>
     </span>
 
     {/* pages */}
     {pages > 1 && (
-     <span style={chip({ padding: '0 6px', gap: 6 })}>
+     <span style={chip({ padding: '0 5px', gap: 5 })}>
       <button onClick={onPrev} style={roundB} aria-label="Previous page" {...hov('rgba(56,189,248,0.45)')}>‹</button>
-      <span style={{ fontSize: 13, color: '#fff', fontWeight: 900, fontVariantNumeric: 'tabular-nums', minWidth: 34, textAlign: 'center' }}>{page + 1}<span style={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700 }}> / {pages}</span></span>
+      <span style={{ fontSize: 11.5, color: '#fff', fontWeight: 900, fontVariantNumeric: 'tabular-nums', minWidth: 30, textAlign: 'center' }}>{page + 1}<span style={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700 }}> / {pages}</span></span>
       <button onClick={onNext} style={roundB} aria-label="Next page" {...hov('rgba(56,189,248,0.45)')}>›</button>
       <Ring value={pageCountdown} total={15} color="#fcd34d" />
      </span>
     )}
 
     {/* clock */}
-    <span style={chip({ gap: 10, padding: '0 14px' })}>
-     <span style={{ fontSize: 11.5, fontWeight: 700, color: 'rgba(255,255,255,0.72)' }}>
+    <span style={chip({ gap: 8, padding: '0 11px' })}>
+     <span style={{ fontSize: 10.5, fontWeight: 700, color: 'rgba(255,255,255,0.72)' }}>
       {`${now.toLocaleDateString('en-GB', { weekday: 'short' })}, ${String(now.getDate()).padStart(2, '0')} ${now.toLocaleDateString('en-GB', { month: 'short' })} ${now.getFullYear()}`}
      </span>
-     <span style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.22)' }} />
+     <span style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.22)' }} />
      <span style={{ fontVariantNumeric: 'tabular-nums', color: '#fff', whiteSpace: 'nowrap' }}>
-      <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: 0.5 }}>{hm}</span>
-      <span style={{ fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.7)' }}>{sec}</span>
-      <span style={{ fontSize: 10.5, fontWeight: 900, color: '#fcd34d', marginLeft: 4, textTransform: 'uppercase' }}>{ampm}</span>
+      <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: 0.4 }}>{hm}</span>
+      <span style={{ fontSize: 10.5, fontWeight: 800, color: 'rgba(255,255,255,0.7)' }}>{sec}</span>
+      <span style={{ fontSize: 9.5, fontWeight: 900, color: '#fcd34d', marginLeft: 3, textTransform: 'uppercase' }}>{ampm}</span>
      </span>
     </span>
 
     {/* text size */}
     {onTextScale && (
-     <span style={chip({ padding: '0 4px', gap: 2 })} title="Text size on this screen (saved on this TV)">
-      <button onClick={() => onTextScale(-1)} style={{ ...roundB, width: 30, fontSize: 12 }} aria-label="Smaller text" {...hov('rgba(255,255,255,0.3)')}>A−</button>
-      <span style={{ fontSize: 11.5, color: '#fff', fontWeight: 800, minWidth: 40, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{Math.round(textScale * 100)}%</span>
-      <button onClick={() => onTextScale(1)} style={{ ...roundB, width: 30, fontSize: 14 }} aria-label="Bigger text" {...hov('rgba(255,255,255,0.3)')}>A+</button>
+     <span style={chip({ padding: '0 3px', gap: 2 })} title="Text size on this screen (saved on this TV)">
+      <button onClick={() => onTextScale(-1)} style={{ ...roundB, width: 26, fontSize: 11 }} aria-label="Smaller text" {...hov('rgba(255,255,255,0.3)')}>A−</button>
+      <span style={{ fontSize: 10.5, color: '#fff', fontWeight: 800, minWidth: 34, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{Math.round(textScale * 100)}%</span>
+      <button onClick={() => onTextScale(1)} style={{ ...roundB, width: 26, fontSize: 12.5 }} aria-label="Bigger text" {...hov('rgba(255,255,255,0.3)')}>A+</button>
      </span>
     )}
 
@@ -214,7 +214,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
     {onExport && (
      <span ref={exportRef} style={{ position: 'relative', display: 'inline-flex' }}>
       <button onClick={() => setShowExport(v => !v)} title="Export prices" aria-label="Export prices" style={{ ...iconB(), ...(showExport ? { background: 'rgba(56,189,248,0.45)' } : {}) }} {...hov('rgba(56,189,248,0.45)')}>
-       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" /></svg>
+       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" /></svg>
       </button>
       {showExport && (
        <div style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: 230, background: '#fff', borderRadius: 12, boxShadow: '0 16px 40px rgba(0,0,0,0.35)', padding: 6, zIndex: 50 }}>
@@ -240,15 +240,15 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
     {/* full screen */}
     <button onClick={toggleFs} title={isFs ? 'Exit full screen' : 'Full screen'} aria-label={isFs ? 'Exit full screen' : 'Full screen'} style={iconB()} {...hov('rgba(56,189,248,0.45)')}>
      {isFs ? (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
      ) : (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
      )}
     </button>
 
     {/* exit */}
     <button onClick={() => { if (document.fullscreenElement) document.exitFullscreen?.(); onExit(); }} title="Exit" aria-label="Exit" style={iconB()} {...hov('#ef4444')}>
-     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
+     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
     </button>
    </div>
    {/* page progress line */}
