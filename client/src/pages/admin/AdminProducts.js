@@ -398,62 +398,132 @@ export default function AdminProducts() {
  };
  const sameNum = (a, b) => (a === '' || a == null ? null : Number(a)) === (b == null ? null : Number(b));
 
- // Parse CSV → new products / price-unit updates for existing products / unchanged rows
+ // ── Bulk import: how a file row is matched to a product ─────────────────────────
+ // Names are compared WITHOUT capitals, spaces or special characters ( . , / - ( ) ' etc.),
+ // so "1,6-HEXANEDIOL", "1.6 Hexanediol" and "16 HEXANE DIOL" are the same product.
+ // One product (group) can have many variants (make / origin / grade / purity / package):
+ // a new variant is added INSIDE the existing product, never as a second copy of the product.
+ const gKey = s => norm(String(s || '').replace(/&/g, 'and'));
+ const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().toUpperCase();
+ // Small spelling mistakes (BUTANDIOL / BUTANEDIOL) are only SUGGESTED in the preview, never merged
+ // on their own — e.g. METHYL ACRYLATE and ETHYL ACRYLATE are one letter apart but different chemicals.
+ const editDist = (a, b) => {
+  if (Math.abs(a.length - b.length) > 2) return 99;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+   const cur = [i];
+   for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+   prev = cur;
+  }
+  return prev[b.length];
+ };
+ // Column names in the file → our fields (any capitals / spaces / symbols in the header are ignored)
+ const HDR_ALIAS = {
+  id: 'id', group: 'group', product: 'group', productname: 'group', name: 'group', chemical: 'group', chemicalname: 'group', item: 'group', itemname: 'group', material: 'group',
+  make: 'make', brand: 'make', manufacturer: 'make', mfg: 'make', company: 'make', producer: 'make',
+  origin: 'coo', coo: 'coo', country: 'coo', countryoforigin: 'coo',
+  grade: 'grade', purity: 'purity', assay: 'purity',
+  package: 'package', pack: 'package', pkg: 'package', packing: 'package', packaging: 'package', itempackage: 'package',
+  unit: 'unit', uom: 'unit', market: 'market', price: 'market', marketprice: 'market', rate: 'market',
+  target: 'target', targetprice: 'target', ex: 'ex', exlocation: 'ex', location: 'ex', delivery: 'ex',
+  notes: 'notes', note: 'notes', remark: 'notes', remarks: 'notes', comment: 'notes', comments: 'notes',
+ };
+ const fieldOfHeader = h => {
+  const k = String(h || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (HDR_ALIAS[k]) return HDR_ALIAS[k];
+  if (/^(market|price|rate)/.test(k)) return 'market';   // "Market (₹/kg)", "Price per kg" …
+  if (/^target/.test(k)) return 'target';
+  return k;
+ };
+
+ // Sort every file row into: new products / new variants, updates to existing variants, unchanged.
+ // merges = { fileGroupKey: existingGroupName } — spelling suggestions the user ticked in the preview.
+ const classifyImport = (rows, merges = {}) => {
+  const exist = {}; products.forEach(p => { const k = gKey(p.group); if (!exist[k]) exist[k] = p.group; });
+  const existKeys = Object.keys(exist);
+  const prodKey = (g, x) => [gKey(g), norm(x.make), norm(x.coo), norm(x.grade), norm(x.purity), norm(x.package ?? x.itemPackage)].join('|');
+  const byId = Object.fromEntries(products.map(p => [p._id, p]));
+  const byKey = {}; products.forEach(p => { byKey[prodKey(p.group, p)] = p; });
+
+  const fileName = {};     // first spelling of each NEW product name in the file
+  const newGroups = {};    // new product names: rows, closest existing name
+  const renamed = {};      // file spelling → existing product name (shown in the preview)
+  const unique = [], updates = [], duplicates = [];
+  const seenNew = new Set(), seenIds = new Set();
+
+  rows.forEach(raw => {
+   const gk = gKey(raw.group);
+   let group, isNewGroup = false;
+   if (exist[gk]) group = exist[gk];
+   else if (merges[gk]) group = merges[gk];
+   else { isNewGroup = !fileName[gk]; group = fileName[gk] || (fileName[gk] = cleanName(raw.group)); }   // 1st row creates the product, later rows are its variants
+   if ((exist[gk] || merges[gk]) && cleanName(raw.group) !== group) renamed[cleanName(raw.group)] = group;
+   if (!exist[gk]) {
+    if (!newGroups[gk]) {
+     let best = null, bestD = 99;
+     if (gk.length >= 6) existKeys.forEach(k => { const d = editDist(gk, k); if (d < bestD) { bestD = d; best = k; } });
+     const maxD = gk.length >= 12 ? 2 : 1;
+     newGroups[gk] = { key: gk, name: fileName[gk] || cleanName(raw.group), rows: 0, suggestion: best && bestD <= maxD ? exist[best] : null };
+    }
+    newGroups[gk].rows++;
+   }
+   const row = { ...raw, group, isNewGroup };
+
+   const prod = (row.id && byId[row.id]) || byKey[prodKey(group, row)];
+   const nums = { cost: null, price: toNum(row.market), target: null };
+   // target can be a range ("12 - 15") or one number; blank = no change; same as the default = automatic
+   if (String(row.target ?? '').trim()) {
+    const mkt = nums.price ?? (prod ? priceMap[prod._id]?.price : null);
+    const t = parseTarget(row.target, mkt);
+    nums.target = storedTargetText(t.target, t.targetMax);
+   }
+   if (!prod) {
+    const k = prodKey(group, row);
+    if (seenNew.has(k)) { duplicates.push(row); return; }   // same new variant twice in the file
+    seenNew.add(k); unique.push({ ...row, ...nums });
+    return;
+   }
+   if (seenIds.has(prod._id)) { duplicates.push(row); return; }
+   seenIds.add(prod._id);
+   const cur = priceMap[prod._id] || {};
+   const changes = [];
+   const newUnit = (row.unit || '').trim();
+   if (newUnit && norm(newUnit) !== norm(prod.unit)) changes.push({ f: 'Unit', from: prod.unit, to: newUnit });
+   if (nums.price !== null && !sameNum(cur.price, nums.price)) changes.push({ f: 'Market', from: cur.price === '' || cur.price == null ? '—' : cur.price, to: nums.price });
+   if (nums.target !== null && nums.target !== (cur.target || '')) changes.push({ f: 'Target', from: cur.target || 'Auto', to: nums.target || 'Auto' });
+   if (row.ex && row.ex !== (cur.ex || '')) changes.push({ f: 'EX', from: cur.ex || '—', to: row.ex });
+   if (row.notes && row.notes !== (cur.notes || '')) changes.push({ f: 'Notes', from: cur.notes || '—', to: row.notes });
+   if (changes.length) updates.push({ row, prod, nums, newUnit, changes });
+   else duplicates.push(row);
+  });
+  return { unique, updates, duplicates, newGroups: Object.values(newGroups), renamed: Object.entries(renamed) };
+ };
+
+ // Tick / untick "add to the existing product instead" for a new name that looks like a spelling mistake
+ const toggleImportMerge = (key, existingName) => setImportModal(m => {
+  const merges = { ...m.merges };
+  if (merges[key]) delete merges[key]; else merges[key] = existingName;
+  return { ...m, merges, ...classifyImport(m.rows, merges) };
+ });
+
+ // Read the CSV file → preview (nothing is saved until "Import" is clicked)
  const handleImportFile = e => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
-   const lines = ev.target.result.trim().split(/\r?\n/);
-   const hdrs = splitCSVLine(lines[0].replace(/^﻿/, '')).map(h => h.toLowerCase().replace(/[^a-z]/g, ''));
+   const lines = String(ev.target.result).replace(/^﻿/, '').trim().split(/\r?\n/);
+   const hdrs = splitCSVLine(lines[0]).map(fieldOfHeader);
    const rows = lines.slice(1)
-    .filter(line => line.trim())
+    .filter(line => line.replace(/[,\s"]/g, ''))   // skip empty rows (also ",,,,," rows from Excel)
     .map(line => {
      const vals = splitCSVLine(line);
-     const o = Object.fromEntries(hdrs.map((h,i) => [h, vals[i]||'']));
-     if (o.coo === undefined && o.origin !== undefined) o.coo = o.origin; // 'origin' column = COO (old files with 'coo' still work)
+     const o = {};
+     hdrs.forEach((h, i) => { if (o[h] === undefined || o[h] === '') o[h] = (vals[i] || '').replace(/\s+/g, ' ').trim(); });
      return o;
     })
-    .filter(r => r.group);
-
-   // A product is identified by its id (from Export) or by group + make + COO + grade + purity + package (unit can change)
-   const keyOf = x => [x.group, x.make, x.coo, x.grade, x.purity, x.itemPackage ?? x.package ?? x.itempackage].map(norm).join('|');
-   const byId = Object.fromEntries(products.map(p => [p._id, p]));
-   const byKey = {}; products.forEach(p => { byKey[keyOf(p)] = p; });
-
-   const unique = [], updates = [], duplicates = [];
-   const seenNew = new Set(), seenIds = new Set();
-   rows.forEach(row => {
-    const prod = (row.id && byId[row.id]) || byKey[keyOf(row)];
-    const nums = { cost: null, price: toNum(row.market ?? row.price), target: null };   // cost is no longer used — any cost column is ignored
-    // target can be a range ("12 - 15") or one number; blank = no change; same as the default = automatic
-    if (String(row.target ?? '').trim()) {
-     const mkt = nums.price ?? (prod ? priceMap[prod._id]?.price : null);
-     const t = parseTarget(row.target, mkt);
-     nums.target = storedTargetText(t.target, t.targetMax);
-    }
-    if (!prod) {
-     const k = keyOf(row);
-     if (seenNew.has(k)) { duplicates.push(row); return; }
-     seenNew.add(k); unique.push({ ...row, ...nums });
-     return;
-    }
-    if (seenIds.has(prod._id)) { duplicates.push(row); return; }
-    seenIds.add(prod._id);
-    const cur = priceMap[prod._id] || {};
-    const changes = [];
-    const newUnit = (row.unit || '').trim();
-    if (newUnit && norm(newUnit) !== norm(prod.unit)) changes.push({ f: 'Unit', from: prod.unit, to: newUnit });
-    [['price','Market']].forEach(([k, label]) => {
-     if (nums[k] !== null && !sameNum(cur[k], nums[k])) changes.push({ f: label, from: cur[k] === '' || cur[k] == null ? '—' : cur[k], to: nums[k] });
-    });
-    if (nums.target !== null && nums.target !== (cur.target || '')) changes.push({ f: 'Target', from: cur.target || 'Auto', to: nums.target || 'Auto' });
-    if (row.ex && row.ex !== (cur.ex || '')) changes.push({ f: 'EX', from: cur.ex || '—', to: row.ex });
-    if (row.notes && row.notes !== (cur.notes || '')) changes.push({ f: 'Notes', from: cur.notes || '—', to: row.notes });
-    if (changes.length) updates.push({ row, prod, nums, newUnit, changes });
-    else duplicates.push(row);
-   });
-   setImportModal({ unique, updates, duplicates, loading: false });
+    .filter(r => gKey(r.group));
+   setImportModal({ rows, merges: {}, ...classifyImport(rows, {}), loading: false });
   };
   reader.readAsText(file);
   e.target.value = '';
@@ -474,7 +544,7 @@ export default function AdminProducts() {
     const { data: np } = await api.post('/products', {
      group: row.group, make: row.make||'', coo: row.coo||'',
      grade: row.grade||'', purity: row.purity||'',
-     itemPackage: row.package||row.itempackage||'', unit: row.unit||'kg',
+     itemPackage: row.package||'', unit: row.unit||'kg',
     });
     if (row.price !== null || row.target !== null || row.ex)
      bulk.push({ productId: np._id, price: row.price, ...parseTarget(row.target, row.price), ex: row.ex || '', notes: row.notes || '' });
@@ -741,6 +811,33 @@ export default function AdminProducts() {
 
      {/* Scrollable list */}
      <div style={{ overflowY: 'auto', flex: 1 }}>
+      {/* New names that look like a spelling mistake of an existing product */}
+      {importModal.newGroups?.some(g => g.suggestion) && (
+       <div style={{ marginBottom: 14, padding: '8px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+         ⚠ Similar product already exists — tick to add to it instead of creating a new product
+        </div>
+        {importModal.newGroups.filter(g => g.suggestion).map(g => (
+         <label key={g.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, padding: '4px 2px', cursor: importModal.loading ? 'default' : 'pointer', color: '#78350f' }}>
+          <input type="checkbox" checked={!!importModal.merges?.[g.key]} disabled={importModal.loading}
+           onChange={() => toggleImportMerge(g.key, g.suggestion)} style={{ accentColor: '#d97706', width: 14, height: 14 }} />
+          <span>In file: <b>{g.name}</b> ({g.rows} row{g.rows > 1 ? 's' : ''}) → add to existing <b>{g.suggestion}</b></span>
+         </label>
+        ))}
+       </div>
+      )}
+
+      {/* File names matched to an existing product despite spaces / dots / commas / capitals */}
+      {importModal.renamed?.length > 0 && (
+       <div style={{ marginBottom: 14, fontSize: 12, padding: '6px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, color: '#475569' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Matched to existing products</div>
+        {importModal.renamed.slice(0, 30).map(([from, to]) => (
+         <div key={from}>{from} → <b>{to}</b></div>
+        ))}
+        {importModal.renamed.length > 30 && <div>…and {importModal.renamed.length - 30} more</div>}
+       </div>
+      )}
+
       {/* New / unique */}
       {importModal.unique.length > 0 && (
        <div style={{ marginBottom: 14 }}>
@@ -749,7 +846,8 @@ export default function AdminProducts() {
         </div>
         {importModal.unique.map((r, i) => (
          <div key={i} style={{ fontSize: 12, padding: '5px 10px', background: '#f0fdf4', borderRadius: 6, marginBottom: 3, color: '#15803d', border: '1px solid #bbf7d0' }}>
-          <strong>{r.group}</strong>{r.make ? ` · ${r.make}` : ''}{r.coo ? ` (${r.coo})` : ''}{r.grade ? ` · ${r.grade}` : ''}{r.purity ? ` · ${r.purity}` : ''}
+          <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 6px', borderRadius: 4, marginRight: 6, color: '#fff', background: r.isNewGroup ? '#16a34a' : '#0e7490' }}>{r.isNewGroup ? 'NEW PRODUCT' : 'NEW VARIANT'}</span>
+          <strong>{r.group}</strong>{r.make ? ` · ${r.make}` : ''}{r.coo ? ` (${r.coo})` : ''}{r.grade ? ` · ${r.grade}` : ''}{r.purity ? ` · ${r.purity}` : ''}{r.package ? ` · ${r.package}` : ''}{r.price != null ? ` · ₹${r.price}` : ''}
          </div>
         ))}
        </div>
