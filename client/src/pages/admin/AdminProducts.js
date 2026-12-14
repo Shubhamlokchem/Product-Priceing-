@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../../api/axios';
 import { defaultTarget, storedTargetText, parseTarget } from '../../utils/target';
+import { cleanStock } from '../../utils/stock';
 import '../Dashboard.css';
 
 const EMPTY = { group: '', make: '', coo: '', grade: '', purity: '', itemPackage: '', unit: 'kg', cost: '', price: '', target: '', notes: '', ex: '' };
@@ -362,17 +363,17 @@ export default function AdminProducts() {
 
  // Export all products + their prices for the selected date (re-upload this file to update prices)
  const exportProducts = () => {
-  const headers = ['id','group','make','origin','grade','purity','package','unit','market','target','ex','notes'];
+  const headers = ['id','group','stock','make','origin','grade','purity','package','unit','market','target','ex','notes'];
   const rows = products.map(p => {
    const e = priceMap[p._id] || {};
-   return [p._id, p.group, p.make||'', p.coo||'', p.grade||'', p.purity||'', p.itemPackage||'', p.unit||'kg',
+   return [p._id, p.group, p.stock||'', p.make||'', p.coo||'', p.grade||'', p.purity||'', p.itemPackage||'', p.unit||'kg',
     e.price ?? '', e.target || defaultTarget(e.price), e.ex || '', e.notes || ''];
   });
   downloadCSV(headers, rows, `products-${date}.csv`);
  };
 
  const downloadSampleCSV = () => {
-  const sample = `group,make,origin,grade,purity,package,unit,market,target,ex\nCITRIC ACID,JUNGBUNZLAUER,Germany,Food Grade,99.5%,25kg Bag,kg,110,,Bhiwandi\nACETONE,SHELL,Netherlands,,,,litre,82,,Hazira\nSODIUM HYDROXIDE,BASF,Germany,Technical,,200kg Drum,kg,,,`;
+  const sample = `group,stock,make,origin,grade,purity,package,unit,market,target,ex\nCITRIC ACID,In Stock,JUNGBUNZLAUER,Germany,Food Grade,99.5%,25kg Bag,kg,110,,Bhiwandi\nACETONE,,SHELL,Netherlands,,,,litre,82,,Hazira\nSODIUM HYDROXIDE,In Stock,BASF,Germany,Technical,,200kg Drum,kg,,,`;
   const blob = new Blob([sample], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample-products.csv'; a.click(); URL.revokeObjectURL(a.href);
  };
 
@@ -427,6 +428,7 @@ export default function AdminProducts() {
   unit: 'unit', uom: 'unit', market: 'market', price: 'market', marketprice: 'market', rate: 'market',
   target: 'target', targetprice: 'target', ex: 'ex', exlocation: 'ex', location: 'ex', delivery: 'ex',
   notes: 'notes', note: 'notes', remark: 'notes', remarks: 'notes', comment: 'notes', comments: 'notes',
+  stock: 'stock', instock: 'stock', stockstatus: 'stock', availability: 'stock', available: 'stock',
  };
  const fieldOfHeader = h => {
   const k = String(h || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -493,6 +495,8 @@ export default function AdminProducts() {
    if (nums.target !== null && nums.target !== (cur.target || '')) changes.push({ f: 'Target', from: cur.target || 'Auto', to: nums.target || 'Auto' });
    if (row.ex && row.ex !== (cur.ex || '')) changes.push({ f: 'EX', from: cur.ex || '—', to: row.ex });
    if (row.notes && row.notes !== (cur.notes || '')) changes.push({ f: 'Notes', from: cur.notes || '—', to: row.notes });
+   // stock column present in the file → its value is used; a blank cell removes the label (files without the column change nothing)
+   if ('stock' in row && cleanStock(row.stock) !== (prod.stock || '')) changes.push({ f: 'Stock', from: prod.stock || '—', to: cleanStock(row.stock) || '—' });
    if (changes.length) updates.push({ row, prod, nums, newUnit, changes });
    else duplicates.push(row);
   });
@@ -544,7 +548,7 @@ export default function AdminProducts() {
     const { data: np } = await api.post('/products', {
      group: row.group, make: row.make||'', coo: row.coo||'',
      grade: row.grade||'', purity: row.purity||'',
-     itemPackage: row.package||'', unit: row.unit||'kg',
+     itemPackage: row.package||'', unit: row.unit||'kg', stock: cleanStock(row.stock),
     });
     if (row.price !== null || row.target !== null || row.ex)
      bulk.push({ productId: np._id, price: row.price, ...parseTarget(row.target, row.price), ex: row.ex || '', notes: row.notes || '' });
@@ -555,7 +559,10 @@ export default function AdminProducts() {
 
   for (const u of ups) {
    try {
-    if (u.newUnit && norm(u.newUnit) !== norm(u.prod.unit)) await api.put(`/products/${u.prod._id}`, { unit: u.newUnit });
+    const prodChange = {};
+    if (u.newUnit && norm(u.newUnit) !== norm(u.prod.unit)) prodChange.unit = u.newUnit;
+    if (u.changes.some(c => c.f === 'Stock')) prodChange.stock = cleanStock(u.row.stock);
+    if (Object.keys(prodChange).length) await api.put(`/products/${u.prod._id}`, prodChange);
     const cur = priceMap[u.prod._id] || {};
     const keep = v => (v === '' || v === undefined ? null : v);
     const priceTouched = u.changes.some(c => ['Cost', 'Market', 'Target', 'EX', 'Notes'].includes(c.f));
@@ -847,7 +854,7 @@ export default function AdminProducts() {
         {importModal.unique.map((r, i) => (
          <div key={i} style={{ fontSize: 12, padding: '5px 10px', background: '#f0fdf4', borderRadius: 6, marginBottom: 3, color: '#15803d', border: '1px solid #bbf7d0' }}>
           <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 6px', borderRadius: 4, marginRight: 6, color: '#fff', background: r.isNewGroup ? '#16a34a' : '#0e7490' }}>{r.isNewGroup ? 'NEW PRODUCT' : 'NEW VARIANT'}</span>
-          <strong>{r.group}</strong>{r.make ? ` · ${r.make}` : ''}{r.coo ? ` (${r.coo})` : ''}{r.grade ? ` · ${r.grade}` : ''}{r.purity ? ` · ${r.purity}` : ''}{r.package ? ` · ${r.package}` : ''}{r.price != null ? ` · ₹${r.price}` : ''}
+          <strong>{r.group}{cleanStock(r.stock) ? ` (${cleanStock(r.stock)})` : ''}</strong>{r.make ? ` · ${r.make}` : ''}{r.coo ? ` (${r.coo})` : ''}{r.grade ? ` · ${r.grade}` : ''}{r.purity ? ` · ${r.purity}` : ''}{r.package ? ` · ${r.package}` : ''}{r.price != null ? ` · ₹${r.price}` : ''}
          </div>
         ))}
        </div>
@@ -1094,7 +1101,7 @@ export default function AdminProducts() {
  </>
  ) : (
  <>
- <td>{p.make || '—'}</td>
+ <td>{p.make || '—'}{p.stock && <span style={{ marginLeft: 5, fontSize: 10.5, fontWeight: 700, color: '#15803d' }}>({p.stock})</span>}</td>
  <td>{p.coo || '—'}</td>
  {exCell}
  <td>{p.grade || '—'}</td>

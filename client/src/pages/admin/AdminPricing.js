@@ -2,6 +2,7 @@ import { Fragment, useState, useEffect, useCallback, useRef } from 'react';
 import NoSleep from 'nosleep.js';
 import api from '../../api/axios';
 import { targetText } from '../../utils/target';
+import { stockTag } from '../../utils/stock';
 import '../Dashboard.css';
 // Target shown everywhere: saved range if the admin typed one, otherwise market +2% to +5%
 // Version of the TV boards. Hover over "LIVE PRICE INDEX" on a board to see which version the site is running.
@@ -366,7 +367,7 @@ function GroupRow({ group, groupItems, showCost = true }) {
          <td style={{ verticalAlign: 'middle' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
            {item.product.starred && <span title="Priority" style={{ display: 'inline-flex' }}><svg width="11" height="11" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" style={{ flexShrink: 0 }}><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.3 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2" /></svg></span>}
-           {item.product.make || '—'}
+           {item.product.make || '—'}{item.product.stock && <span style={{ marginLeft: 4, fontSize: 10.5, fontWeight: 700, color: '#15803d' }}>({item.product.stock})</span>}
           </span>
          </td>
          <td style={{ verticalAlign: 'middle' }}>{item.product.coo || '—'}</td>
@@ -511,8 +512,8 @@ export default function AdminPricing() {
   const rows = latestItems
    .filter(i => i.price !== null && (which !== 'today' || i.date === today))
    .sort((a, b) => (a.product.group || '').localeCompare(b.product.group || '') || (a.product.make || '').localeCompare(b.product.make || '', undefined, { numeric: true, sensitivity: 'base' }));
-  const headers = ['Sr No', 'Product', 'Make', 'Origin', 'EX', 'Grade', 'Purity', 'Pack', 'Market (Rs)', 'Target (Rs)', 'Unit', 'Last Update'];
-  const data = rows.map((i, n) => [n + 1, i.product.group, i.product.make || '', i.product.coo || '', i.ex || '', i.product.grade || '', i.product.purity || '', i.product.itemPackage || '', i.price, tgtOf(i), i.product.unit || '', fmtDateTime(i.updatedAt, i.date) || '']);
+  const headers = ['Sr No', 'Product', 'Stock', 'Make', 'Origin', 'EX', 'Grade', 'Purity', 'Pack', 'Market (Rs)', 'Target (Rs)', 'Unit', 'Last Update'];
+  const data = rows.map((i, n) => [n + 1, i.product.group, i.product.stock || '', i.product.make || '', i.product.coo || '', i.ex || '', i.product.grade || '', i.product.purity || '', i.product.itemPackage || '', i.price, tgtOf(i), i.product.unit || '', fmtDateTime(i.updatedAt, i.date) || '']);
   const lines = [headers, ...data].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });   // BOM so Excel shows text correctly
   const a = document.createElement('a');
@@ -581,7 +582,7 @@ export default function AdminPricing() {
   // Column definitions — Board 2 shows all of them
   const DEF2 = [
    { h: 'SR NO.',  get: (it, n) => n, w: ['80px', '60px'], always: true, align: 'center', st: { color: '#fcd34d', fontWeight: 400 } },
-   { h: 'PRODUCT', get: it => it.product.group,       w: ['minmax(0,3.2fr)', 'minmax(0,2.4fr)'], always: true, wrap: true, st: { color: '#fff', fontWeight: 400 } },
+   { h: 'PRODUCT', get: it => it.product.group + stockTag(it.product),       w: ['minmax(0,3.2fr)', 'minmax(0,2.4fr)'], always: true, wrap: true, st: { color: '#fff', fontWeight: 400 } },
    { h: 'MAKE',    get: it => it.product.make,        w: ['minmax(0,1.5fr)', 'minmax(0,1.3fr)'], wrap: true, st: { color: '#fde68a', fontWeight: 400 } },
    { h: 'ORIGIN',  get: it => it.product.coo,         w: ['minmax(0,1fr)', 'minmax(0,0.9fr)'],   wrap: true, st: { fontWeight: 400 } },
    { h: 'EX',      get: it => it.ex,                  w: ['92px', '60px'],  align: 'center' },
@@ -745,7 +746,7 @@ export default function AdminPricing() {
   const HEAD_H = 32, ROW_H = 28, ROW_H2L = 40;   // row grows to 2 lines when text needs it
   // Card columns — each card shows only the ones it has data for
   const DEF1 = [
-   { h: 'MAKE',   get: it => it.product.make,        w: 'minmax(0,1.4fr)', st: { fontSize: 13.5, fontWeight: 400, color: '#0f1f3d' } },
+   { h: 'MAKE',   get: it => ((it.product.make || '') + stockTag(it.product)).trim(),        w: 'minmax(0,1.4fr)', st: { fontSize: 13.5, fontWeight: 400, color: '#0f1f3d' } },
    { h: 'ORIGIN', get: it => it.product.coo,         w: 'minmax(0,1fr)',   st: { color: '#475569', fontWeight: 400 } },
    { h: 'EX',     get: it => it.ex,                  w: 'minmax(0,0.9fr)', st: { color: '#1d4ed8' } },
    { h: 'GRADE',  get: it => it.product.grade,       w: 'minmax(0,1fr)',   st: { color: '#6d28d9', fontWeight: 400 } },

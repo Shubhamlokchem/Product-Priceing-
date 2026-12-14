@@ -94,14 +94,14 @@ router.get('/:id', protect, async (req, res) => {
 // Create product - admin only
 router.post('/', protect, async (req, res) => {
   try {
-    const { group, name, make, coo, grade, purity, itemPackage, unit } = req.body;
+    const { group, name, make, coo, grade, purity, itemPackage, unit, stock } = req.body;
     if (!group) return res.status(400).json({ message: 'Chemical group is required' });
     const product = await Product.create({
       group: group.trim().toUpperCase(),
       name: (name || group).trim().toUpperCase(),
       make: make || '', coo: coo || '', grade: grade || '',
       purity: purity || '', itemPackage: itemPackage || '',
-      unit: unit || 'kg', createdBy: req.user.id,
+      unit: unit || 'kg', stock: String(stock || '').trim().slice(0, 40), createdBy: req.user.id,
     });
     res.status(201).json(product);
   } catch (err) {
@@ -112,7 +112,7 @@ router.post('/', protect, async (req, res) => {
 // Update product - admin only
 router.put('/:id', protect, async (req, res) => {
   try {
-    const allowed = ['group', 'name', 'make', 'coo', 'grade', 'purity', 'itemPackage', 'unit', 'starred'];
+    const allowed = ['group', 'name', 'make', 'coo', 'grade', 'purity', 'itemPackage', 'unit', 'starred', 'stock'];
     const update = {};
     allowed.forEach(f => { if (req.body[f] !== undefined) update[f] = req.body[f]; });
     if (update.group) update.group = update.group.toUpperCase();
