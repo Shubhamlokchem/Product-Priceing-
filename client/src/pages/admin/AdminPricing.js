@@ -2,6 +2,7 @@ import { Fragment, useState, useEffect, useCallback, useRef } from 'react';
 import NoSleep from 'nosleep.js';
 import api from '../../api/axios';
 import { targetText } from '../../utils/target';
+import { OPEN_BOARD } from '../../utils/sso';
 import { stockTag } from '../../utils/stock';
 import '../Dashboard.css';
 // Target shown everywhere: saved range if the admin typed one, otherwise market +2% to +5%
@@ -408,7 +409,7 @@ export default function AdminPricing() {
  const [showProductDD, setShowProductDD] = useState(false);
  const [productSearch, setProductSearch] = useState('');
  const [tvMode, setTvMode] = useState(false);   // TV 1: Price Board
- const [tv2Mode, setTv2Mode] = useState(false); // TV 2: Price Board 2 (airport style)
+ const [tv2Mode, setTv2Mode] = useState(OPEN_BOARD === '2'); // TV 2: Price Board 2 (airport style)
  useKeepAwake(tvMode || tv2Mode);                // the screen must not sleep while a board is showing
  const TV2_PAGE_SEC = 15;
  const [tv2Page, setTv2Page] = useState(0);

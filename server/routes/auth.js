@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const User = require('../models/User');
 const { protect, adminOnly } = require('../middleware/auth');
 
@@ -62,6 +63,51 @@ router.post('/login', async (req, res) => {
     if (!ipAllowed(ip, user.allowedIps))
       return res.status(403).json({ message: `Login is not allowed from this network (your IP: ${ip}). Contact the admin.` });
 
+    res.json({ token: signToken(user), user: safeUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Sign-in from the Lok CRM (Price Index menu). The CRM sends a 90-second, single-use signed pass;
+// both servers must have the same PRICE_SSO_SECRET. An existing account keeps its own role and pages.
+// A person who has no account here yet gets a basic 'user' account that can only open the Dashboard
+// (Price Boards) - it is never made an admin by this route.
+const usedPasses = new Map();   // pass id -> expiry (ms), so one pass works only once
+router.post('/sso', async (req, res) => {
+  try {
+    const secret = process.env.PRICE_SSO_SECRET;
+    if (!secret || secret.length < 16)
+      return res.status(503).json({ message: 'CRM sign-in is not set up on this server' });
+
+    let p;
+    try {
+      p = jwt.verify(String(req.body?.pass || ''), secret, { algorithms: ['HS256'], audience: 'lok-price-index', issuer: 'lok-crm' });
+    } catch {
+      return res.status(401).json({ message: 'This sign-in link has expired. Please reload.' });
+    }
+    const now = Date.now();
+    for (const [k, exp] of usedPasses) if (exp < now) usedPasses.delete(k);
+    if (!p.jti || usedPasses.has(p.jti))
+      return res.status(401).json({ message: 'This sign-in link was already used. Please reload.' });
+    usedPasses.set(p.jti, now + 5 * 60 * 1000);
+
+    const email = String(p.email || '').trim().toLowerCase();
+    if (!email) return res.status(401).json({ message: 'Invalid sign-in link' });
+
+    let user = await User.findOne({ email });
+    if (user && !user.isActive) return res.status(403).json({ message: 'This account is disabled. Contact the admin.' });
+    if (user && !ipAllowed(clientIp(req), user.allowedIps))
+      return res.status(403).json({ message: 'Login is not allowed from this network. Contact the admin.' });
+    if (!user) {
+      user = await User.create({
+        name: String(p.name || email).trim().slice(0, 80) || email,
+        email,
+        password: crypto.randomBytes(24).toString('hex'),   // unknown to everyone; this person signs in through the CRM
+        role: 'user',
+        pages: ['dashboard'],
+      });
+    }
     res.json({ token: signToken(user), user: safeUser(user) });
   } catch (err) {
     res.status(500).json({ message: err.message });
