@@ -33,7 +33,7 @@ export default function App() {
         try { window.history.replaceState(null, '', window.location.pathname + window.location.search + (OPEN_BOARD ? '#board=' + OPEN_BOARD : '')); } catch { /* ignore */ }
         setSsoBusy(false);
       });
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   if (ssoBusy) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', fontFamily: 'sans-serif' }}>Signing in...</div>;
 
   const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/login';
