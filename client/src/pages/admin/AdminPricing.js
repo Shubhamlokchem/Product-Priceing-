@@ -600,12 +600,19 @@ export default function AdminPricing() {
   // If everything doesn't fit the screen width, the font shrinks a little until it does.
   const mctx2 = document.createElement('canvas').getContext('2d');
   const tw2 = (t, font, ls = 0) => { mctx2.font = font; const str = String(t ?? ''); return mctx2.measureText(str).width + ls * str.length; };
-  const PADX = twoCols ? 10 : 20;   // breathing room between columns (spare width is shared out afterwards)
+  const PADX = twoCols ? 10 : 14;   // breathing room between columns (spare width is shared out afterwards)
   const boardW = window.innerWidth - 12 - 4;
-  const needFor = fs => cols2.map(d => {
-   const hdr = tw2(d.h, `900 ${HDR_FS}px ${mono}`, 1);
+  const needFor = (fs, hfs = HDR_FS) => cols2.map(d => {
+   const hdr = tw2(d.h, `900 ${hfs}px ${mono}`, 1);
    const font = d.price ? `400 ${fs + 2}px ${mono}` : `${d.st?.fontWeight || 400} ${fs}px ${mono}`;
-   const meas = t => tw2(t.replace(/\d/g, '0'), font) * (d.wrap ? 1.03 : 1.08);   // digits are equal-width on the board
+   const timeFont = `400 ${fs * 0.72}px ${mono}`;
+   const meas = t => {
+    if (d.date) {   // "18 Dec 11:58 AM": the time part is drawn at 72% size
+     const [dd, mm, ...tm] = t.split(' ');
+     return (tw2(`${dd} ${mm}`.replace(/\d/g, '0'), font) + (tm.length ? tw2(' ' + tm.join(' ').replace(/\d/g, '0'), timeFont) + fs * 0.35 : 0)) * 1.05;
+    }
+    return tw2(t.replace(/\d/g, '0'), font) * (d.wrap ? 1.03 : 1.08);   // digits are equal-width on the board
+   };
    const val = rows2.reduce((m, it, i) => Math.max(m, meas(properCase(String(d.get(it, i + 1) || '—')))), 0) + (d.price ? (fs + 2) * 1.0 : 0);   // + room for the up / down arrow
    return Math.ceil(Math.max(hdr, val) + PADX + 2);
   });
@@ -616,10 +623,30 @@ export default function AdminPricing() {
   // ONE font size for every row and column: each column is as wide as its longest text, so nothing is cut.
   // Only when all columns together are wider than the screen does the whole board's font get a little smaller.
   const sum = a => a.reduce((x, y) => x + y, 0);
-  let need = needFor(FS);
-  for (let k = 0; k < 20 && sum(need) > boardW && FS > 10; k++) {
-   FS = Math.max(10, Math.floor(FS * 0.95 * 2) / 2);
-   need = needFor(FS);
+  // When it doesn't fit: first the yellow column headers get smaller (down to 65%), only then the row text.
+  let HFS = HDR_FS;
+  let need = needFor(FS, HFS);
+  for (let k = 0; k < 12 && sum(need) > boardW && HFS > Math.max(10, HDR_FS * 0.65); k++) {
+   HFS = Math.max(10, HDR_FS * 0.65, Math.floor(HFS * 0.94 * 2) / 2);
+   need = needFor(FS, HFS);
+  }
+  // Then a rare long note in MAKE / ORIGIN / GRADE / PACK (e.g. "Incoming subject to unsold") is cut with "…"
+  // (full text on hover) instead of making the whole board small. PRODUCT is never cut.
+  const capCols = arr => {
+   if (sum(arr) <= boardW) return arr;
+   const canCap = i => cols2[i].wrap && cols2[i].h !== 'PRODUCT';
+   const hdrW = cols2.map(d => Math.ceil(tw2(d.h, `900 ${HFS}px ${mono}`, 1) + PADX + 2));
+   const wt = d => (d.h === 'MAKE' ? 1.5 : 1);
+   const capped = c => arr.map((w, i) => (canCap(i) ? Math.min(w, Math.max(hdrW[i], c * wt(cols2[i]))) : w));
+   let lo = 0, hi = Math.max(...arr);
+   for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (sum(capped(mid)) > boardW) hi = mid; else lo = mid; }
+   return capped(Math.max(lo, FS * 5)).map(Math.floor);   // a capped column still keeps room for about 10 letters
+  };
+  need = capCols(need);
+  // Only if it still doesn't fit (very long product names) does the row text get smaller — all rows together
+  for (let k = 0; k < 20 && sum(need) > boardW && FS > 12; k++) {
+   FS = Math.max(12, Math.floor(FS * 0.96 * 2) / 2);
+   need = capCols(needFor(FS, HFS));
   }
   // spare width is spread over the columns — the PRODUCT column gets the biggest share
   const spare = Math.max(0, boardW - sum(need));
@@ -651,7 +678,7 @@ export default function AdminPricing() {
      ) : panels.map((pRows, pi) => (
       <div key={pi} style={{ flex: 1, minWidth: 0, background: '#0a2a5e', border: '2px solid #1e4f9a', borderRadius: 6, overflow: 'hidden', boxShadow: '0 0 0 4px #020b1c, 0 10px 30px rgba(0,0,0,0.5)' }}>
        {/* Column headers */}
-       <div style={{ display: 'grid', gridTemplateColumns: COLS, height: COLHDR_H, alignItems: 'center', background: 'linear-gradient(180deg, #fcd34d, #f59e0b)', color: '#0a1f45', fontWeight: 900, fontSize: HDR_FS, letterSpacing: 1, fontFamily: mono, textTransform: 'uppercase' }}>
+       <div style={{ display: 'grid', gridTemplateColumns: COLS, height: COLHDR_H, alignItems: 'center', background: 'linear-gradient(180deg, #fcd34d, #f59e0b)', color: '#0a1f45', fontWeight: 900, fontSize: HFS, letterSpacing: 1, fontFamily: mono, textTransform: 'uppercase' }}>
         {cols2.map(d => <div key={d.h} style={{ ...cell, textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center' }}>{d.h}</div>)}
        </div>
        {/* Rows */}
