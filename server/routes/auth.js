@@ -71,8 +71,8 @@ router.post('/login', async (req, res) => {
 
 // Sign-in from the Lok CRM (Price Index menu). The CRM sends a 90-second, single-use signed pass;
 // both servers must have the same PRICE_SSO_SECRET. An existing account keeps its own role and pages.
-// A person who has no account here yet gets a basic 'user' account that can only open the Dashboard
-// (Price Boards) - it is never made an admin by this route.
+// A person who has no account here yet gets one: a CRM admin becomes an admin here (can edit and exit the boards),
+// everybody else gets a view-only 'user' account that can only see the Dashboard (Price Boards).
 const usedPasses = new Map();   // pass id -> expiry (ms), so one pass works only once
 router.post('/sso', async (req, res) => {
   try {
@@ -100,12 +100,13 @@ router.post('/sso', async (req, res) => {
     if (user && !ipAllowed(clientIp(req), user.allowedIps))
       return res.status(403).json({ message: 'Login is not allowed from this network. Contact the admin.' });
     if (!user) {
+      const isAdmin = p.role === 'admin';   // the pass is signed by the CRM, so its role can be trusted
       user = await User.create({
         name: String(p.name || email).trim().slice(0, 80) || email,
         email,
         password: crypto.randomBytes(24).toString('hex'),   // unknown to everyone; this person signs in through the CRM
-        role: 'user',
-        pages: ['dashboard'],
+        role: isAdmin ? 'admin' : 'user',
+        pages: isAdmin ? undefined : ['dashboard'],
       });
     }
     res.json({ token: signToken(user), user: safeUser(user) });

@@ -93,8 +93,9 @@ const connectDb = async () => {
       started = true;
       await dropStaleIndexes();
       await seedAdmin();
-      const { seedProducts } = require('./seedData');
+      const { seedProducts, properCaseExistingProducts } = require('./seedData');
       await seedProducts(false);
+      await properCaseExistingProducts();   // one-time: existing product names → proper case
     }
   } catch (err) {
     console.error('MongoDB connection error:', err.message);

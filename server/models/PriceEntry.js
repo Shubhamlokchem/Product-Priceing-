@@ -11,6 +11,7 @@ const priceEntrySchema = new mongoose.Schema({
   date:      { type: String, required: true }, // YYYY-MM-DD
   notes:     { type: String, default: '' },
   ex:        { type: String, default: '' }, // delivery location
+  paymentTerm: { type: String, default: '' }, // Immediate, 7 Days … 120 Days
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, { timestamps: true });
 

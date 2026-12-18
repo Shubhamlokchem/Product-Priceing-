@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../../api/axios';
 import { defaultTarget, storedTargetText, parseTarget } from '../../utils/target';
 import { cleanStock } from '../../utils/stock';
+import { properCase } from '../../utils/properCase';
 import '../Dashboard.css';
 
 const EMPTY = { group: '', make: '', coo: '', grade: '', purity: '', itemPackage: '', unit: 'kg', cost: '', price: '', target: '', notes: '', ex: '' };
@@ -23,6 +24,16 @@ const fmtDate = (d) => {
 };
 const UNITS = ['kg', 'mt', 'drum', 'tanker', 'ISO Tank', 'litre', 'piece', 'pack', 'bag', 'bottle'];
 const EX_LOCATIONS = ['Kandla', 'Mundra', 'Nava Sheva', 'Hazira', 'Chennai', 'Bhiwandi'];
+const PAYMENT_TERMS = ['Immediate', '7 Days', '15 Days', '30 Days', '45 Days', '60 Days', '75 Days', '90 Days', '120 Days'];
+// File value → one of PAYMENT_TERMS: "30", "30 days", "30D", "30 DAYS CREDIT" → "30 Days"; "immediate", "advance", "cash", "0" → "Immediate"
+const cleanPayment = v => {
+ const t = String(v ?? '').trim().toLowerCase();
+ if (!t) return '';
+ if (/^(immediate|imm|advance|adv|cash|against|pdc|0)/.test(t) || /^0\s*d/.test(t)) return 'Immediate';
+ const n = (t.match(/\d+/) || [])[0];
+ const hit = n && PAYMENT_TERMS.find(p => p.startsWith(n + ' '));
+ return hit || '';
+};
 
 // SVG icon components
 const IconEdit = () => (
@@ -122,12 +133,12 @@ export default function AdminProducts() {
  // Build latest price map for fallback display
  const latestMap = {};
  latestRes.data.forEach(e => {
-  latestMap[e.product._id] = { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', updatedAt: e.updatedAt || null, entryDate: e.date || null };
+  latestMap[e.product._id] = { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', paymentTerm: e.paymentTerm || '', updatedAt: e.updatedAt || null, entryDate: e.date || null };
  });
 
  const pm = {}, om = {};
  priceRes.data.forEach(e => {
- pm[e.product._id] = { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', updatedAt: e.updatedAt || null, entryDate: e.date || null };
+ pm[e.product._id] = { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', paymentTerm: e.paymentTerm || '', updatedAt: e.updatedAt || null, entryDate: e.date || null };
  om[e.product._id] = e.price;
  });
 
@@ -188,13 +199,14 @@ export default function AdminProducts() {
  try {
  const { data: newProduct } = await api.post('/products', { ...inlineForm, group });
  // Save price for selected date if entered
- if ((inlineForm.price && !isNaN(Number(inlineForm.price))) || inlineForm.target) {
+ if ((inlineForm.price && !isNaN(Number(inlineForm.price))) || inlineForm.target || inlineForm.paymentTerm) {
   await api.post('/prices', {
    productId: newProduct._id,
    price: inlineForm.price !== '' ? Number(inlineForm.price) : null,
    ...parseTarget(inlineForm.target, inlineForm.price),
    notes: inlineForm.notes || '',
    ex: inlineForm.ex || '',
+   paymentTerm: inlineForm.paymentTerm || '',
    date
   });
  }
@@ -223,9 +235,9 @@ export default function AdminProducts() {
  const renameGroup = async (group) => {
   const to = window.prompt(`Rename "${group}" to:`, group);
   if (to === null) return;
-  const name = to.trim().toUpperCase();
+  const name = properCase(to.replace(/\s+/g, ' ').trim());
   if (!name || name === group) return;
-  const merge = groups.includes(name) ? `\n\n"${name}" already exists — the products will be moved into it.` : '';
+  const merge = groups.some(g => g.toLowerCase() === name.toLowerCase() && g !== group) ? `\n\n"${name}" already exists — the products will be moved into it.` : '';
   if (merge && !window.confirm(`Rename "${group}" to "${name}"?${merge}`)) return;
   try {
    const { data } = await api.post('/products/rename-group', { from: group, to: name });
@@ -293,6 +305,7 @@ export default function AdminProducts() {
  ...parseTarget(priceMap[p._id]?.target, raw),
  notes: priceMap[p._id]?.notes || '',
  ex: priceMap[p._id]?.ex || '',
+ paymentTerm: priceMap[p._id]?.paymentTerm || '',
  };
  });
  await api.post('/prices/bulk', { date, prices });
@@ -314,9 +327,9 @@ export default function AdminProducts() {
  if (prod && !confirmBigChanges([{ product: prod, price: (raw !== '' && raw !== undefined && raw !== null) ? parseFloat(raw) : null }])) return;
  setStatus(productId, 'saving');
  try {
-  const { data: e } = await api.post('/prices', { productId, price: (raw !== '' && raw !== undefined) ? parseFloat(raw) : null, cost: priceMap[productId]?.cost ?? null, ...parseTarget(priceMap[productId]?.target, raw), notes: priceMap[productId]?.notes || '', ex: priceMap[productId]?.ex || '', date });
+  const { data: e } = await api.post('/prices', { productId, price: (raw !== '' && raw !== undefined) ? parseFloat(raw) : null, cost: priceMap[productId]?.cost ?? null, ...parseTarget(priceMap[productId]?.target, raw), notes: priceMap[productId]?.notes || '', ex: priceMap[productId]?.ex || '', paymentTerm: priceMap[productId]?.paymentTerm || '', date });
   // update just this row with what the server saved
-  setPriceMap(m => ({ ...m, [productId]: { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', updatedAt: e.updatedAt || null, entryDate: e.date || date, isLatest: false } }));
+  setPriceMap(m => ({ ...m, [productId]: { price: e.price ?? '', cost: e.cost ?? '', target: storedTargetText(e.target, e.targetMax), notes: e.notes || '', ex: e.ex || '', paymentTerm: e.paymentTerm || '', updatedAt: e.updatedAt || null, entryDate: e.date || date, isLatest: false } }));
   setOrigMap(m => ({ ...m, [productId]: e.price }));
   if (e.price != null) setRefMap(m => ({ ...m, [productId]: { price: Number(e.price), date: e.date } }));
   setStatus(productId, 'saved');
@@ -363,17 +376,17 @@ export default function AdminProducts() {
 
  // Export all products + their prices for the selected date (re-upload this file to update prices)
  const exportProducts = () => {
-  const headers = ['id','group','stock','make','origin','grade','purity','package','unit','market','target','ex','notes'];
+  const headers = ['id','group','stock','make','origin','grade','purity','package','unit','market','target','ex','payment','notes'];
   const rows = products.map(p => {
    const e = priceMap[p._id] || {};
    return [p._id, p.group, p.stock||'', p.make||'', p.coo||'', p.grade||'', p.purity||'', p.itemPackage||'', p.unit||'kg',
-    e.price ?? '', e.target || defaultTarget(e.price), e.ex || '', e.notes || ''];
+    e.price ?? '', e.target || defaultTarget(e.price), e.ex || '', e.paymentTerm || '', e.notes || ''];
   });
   downloadCSV(headers, rows, `products-${date}.csv`);
  };
 
  const downloadSampleCSV = () => {
-  const sample = `group,stock,make,origin,grade,purity,package,unit,market,target,ex\nCITRIC ACID,In Stock,JUNGBUNZLAUER,Germany,Food Grade,99.5%,25kg Bag,kg,110,,Bhiwandi\nACETONE,,SHELL,Netherlands,,,,litre,82,,Hazira\nSODIUM HYDROXIDE,In Stock,BASF,Germany,Technical,,200kg Drum,kg,,,`;
+  const sample = `group,stock,make,origin,grade,purity,package,unit,market,target,ex,payment\nCitric Acid,In Stock,Jungbunzlauer,Germany,Food Grade,99.5%,25kg Bag,kg,110,,Bhiwandi,30 Days\nAcetone,,Shell,Netherlands,,,,litre,82,,Hazira,Immediate\nSodium Hydroxide,In Stock,BASF,Germany,Technical,,200kg Drum,kg,,,,45 Days`;
   const blob = new Blob([sample], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sample-products.csv'; a.click(); URL.revokeObjectURL(a.href);
  };
 
@@ -405,7 +418,7 @@ export default function AdminProducts() {
  // One product (group) can have many variants (make / origin / grade / purity / package):
  // a new variant is added INSIDE the existing product, never as a second copy of the product.
  const gKey = s => norm(String(s || '').replace(/&/g, 'and'));
- const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().toUpperCase();
+ const cleanName = s => properCase(String(s || '').replace(/\s+/g, ' ').trim());
  // Small spelling mistakes (BUTANDIOL / BUTANEDIOL) are only SUGGESTED in the preview, never merged
  // on their own — e.g. METHYL ACRYLATE and ETHYL ACRYLATE are one letter apart but different chemicals.
  const editDist = (a, b) => {
@@ -426,6 +439,7 @@ export default function AdminProducts() {
   grade: 'grade', purity: 'purity', assay: 'purity',
   package: 'package', pack: 'package', pkg: 'package', packing: 'package', packaging: 'package', itempackage: 'package',
   unit: 'unit', uom: 'unit', market: 'market', price: 'market', marketprice: 'market', rate: 'market',
+  payment: 'payment', paymentterm: 'payment', paymentterms: 'payment', terms: 'payment', term: 'payment', credit: 'payment', creditdays: 'payment', creditterm: 'payment',
   target: 'target', targetprice: 'target', ex: 'ex', exlocation: 'ex', location: 'ex', delivery: 'ex',
   notes: 'notes', note: 'notes', remark: 'notes', remarks: 'notes', comment: 'notes', comments: 'notes',
   stock: 'stock', instock: 'stock', stockstatus: 'stock', availability: 'stock', available: 'stock',
@@ -494,6 +508,7 @@ export default function AdminProducts() {
    if (nums.price !== null && !sameNum(cur.price, nums.price)) changes.push({ f: 'Market', from: cur.price === '' || cur.price == null ? '—' : cur.price, to: nums.price });
    if (nums.target !== null && nums.target !== (cur.target || '')) changes.push({ f: 'Target', from: cur.target || 'Auto', to: nums.target || 'Auto' });
    if (row.ex && row.ex !== (cur.ex || '')) changes.push({ f: 'EX', from: cur.ex || '—', to: row.ex });
+   if (cleanPayment(row.payment) && cleanPayment(row.payment) !== (cur.paymentTerm || '')) changes.push({ f: 'Payment', from: cur.paymentTerm || '—', to: cleanPayment(row.payment) });
    if (row.notes && row.notes !== (cur.notes || '')) changes.push({ f: 'Notes', from: cur.notes || '—', to: row.notes });
    // stock column present in the file → its value is used; a blank cell removes the label (files without the column change nothing)
    if ('stock' in row && cleanStock(row.stock) !== (prod.stock || '')) changes.push({ f: 'Stock', from: prod.stock || '—', to: cleanStock(row.stock) || '—' });
@@ -550,8 +565,8 @@ export default function AdminProducts() {
      grade: row.grade||'', purity: row.purity||'',
      itemPackage: row.package||'', unit: row.unit||'kg', stock: cleanStock(row.stock),
     });
-    if (row.price !== null || row.target !== null || row.ex)
-     bulk.push({ productId: np._id, price: row.price, ...parseTarget(row.target, row.price), ex: row.ex || '', notes: row.notes || '' });
+    if (row.price !== null || row.target !== null || row.ex || cleanPayment(row.payment))
+     bulk.push({ productId: np._id, price: row.price, ...parseTarget(row.target, row.price), ex: row.ex || '', paymentTerm: cleanPayment(row.payment), notes: row.notes || '' });
     ok++;
    } catch { failed++; }
    tick();
@@ -565,13 +580,13 @@ export default function AdminProducts() {
     if (Object.keys(prodChange).length) await api.put(`/products/${u.prod._id}`, prodChange);
     const cur = priceMap[u.prod._id] || {};
     const keep = v => (v === '' || v === undefined ? null : v);
-    const priceTouched = u.changes.some(c => ['Cost', 'Market', 'Target', 'EX', 'Notes'].includes(c.f));
+    const priceTouched = u.changes.some(c => ['Cost', 'Market', 'Target', 'EX', 'Payment', 'Notes'].includes(c.f));
     if (priceTouched) bulk.push({
      productId: u.prod._id,
      price:  u.nums.price  ?? keep(cur.price),
      cost:   u.nums.cost   ?? keep(cur.cost),
      ...parseTarget(u.nums.target ?? cur.target, u.nums.price ?? cur.price),
-     ex: u.row.ex || cur.ex || '', notes: u.row.notes || cur.notes || '',
+     ex: u.row.ex || cur.ex || '', paymentTerm: cleanPayment(u.row.payment) || cur.paymentTerm || '', notes: u.row.notes || cur.notes || '',
     });
     ok++;
    } catch { failed++; }
@@ -1050,7 +1065,7 @@ export default function AdminProducts() {
  <thead>
  <tr>
  <th style={{ width: 32, padding: '8px 6px' }} />
- <th>Make</th><th>Origin</th><th>EX</th><th>Grade</th><th>Purity</th><th style={{ whiteSpace: 'nowrap' }}>Pkg</th><th>Unit</th>
+ <th>Make</th><th>Origin</th><th>EX</th><th style={{ whiteSpace: 'nowrap' }}>Payment Term</th><th>Grade</th><th>Purity</th><th style={{ whiteSpace: 'nowrap' }}>Pkg</th><th>Unit</th>
  <th style={{ color: '#e8a020', whiteSpace: 'nowrap' }}>Market (₹) *</th><th style={{ color: '#7c3aed', whiteSpace: 'nowrap' }}>Target (₹)</th><th>Notes</th><th style={{ whiteSpace: 'nowrap' }}>Last Update</th><th style={{ width: 120 }}>Actions</th>
  </tr>
  </thead>
@@ -1065,6 +1080,17 @@ export default function AdminProducts() {
   style={{ padding: '4px 6px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, minWidth: 90, background: priceMap[p._id]?.ex ? '#f0f5ff' : '#fff', color: priceMap[p._id]?.ex ? '#1a3a6b' : '#9ca3af' }}>
   <option value="">EX…</option>
   {EX_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
+ </select>
+ </td>
+ );
+ // Payment term — always editable, saved with the price (sits right after EX)
+ const payCell = (
+ <td>
+ <select value={priceMap[p._id]?.paymentTerm ?? ''}
+  onChange={e => handlePrice(p._id, 'paymentTerm', e.target.value)}
+  style={{ padding: '4px 6px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, minWidth: 96, background: priceMap[p._id]?.paymentTerm ? '#f0fdf4' : '#fff', color: priceMap[p._id]?.paymentTerm ? '#166534' : '#9ca3af' }}>
+  <option value="">Payment…</option>
+  {PAYMENT_TERMS.map(t => <option key={t} value={t}>{t}</option>)}
  </select>
  </td>
  );
@@ -1086,6 +1112,7 @@ export default function AdminProducts() {
  <td><input value={ev.coo ?? p.coo} onChange={e => handleEdit(p._id, 'coo', e.target.value)}
  style={{ width: 70, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
  {exCell}
+ {payCell}
  <td><input value={ev.grade ?? p.grade} onChange={e => handleEdit(p._id, 'grade', e.target.value)}
  style={{ width: 60, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
  <td><input value={ev.purity ?? p.purity} onChange={e => handleEdit(p._id, 'purity', e.target.value)}
@@ -1104,6 +1131,7 @@ export default function AdminProducts() {
  <td>{p.make || '—'}{p.stock && <span style={{ marginLeft: 5, fontSize: 10.5, fontWeight: 700, color: '#15803d' }}>({p.stock})</span>}</td>
  <td>{p.coo || '—'}</td>
  {exCell}
+ {payCell}
  <td>{p.grade || '—'}</td>
  <td>{p.purity || '—'}</td>
  <td style={{ fontSize: 11 }}>{p.itemPackage || '—'}</td>
@@ -1212,6 +1240,13 @@ export default function AdminProducts() {
              style={{ padding: '4px 6px', border: '1.5px solid #16a34a', borderRadius: 6, fontSize: 12, minWidth: 90 }}>
              <option value="">EX…</option>
              {EX_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
+            </select>
+           </td>
+           <td>
+            <select value={inlineForm.paymentTerm || ''} onChange={e => setInlineForm(f => ({ ...f, paymentTerm: e.target.value }))}
+             style={{ padding: '4px 6px', border: '1.5px solid #16a34a', borderRadius: 6, fontSize: 12, minWidth: 96 }}>
+             <option value="">Payment…</option>
+             {PAYMENT_TERMS.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
            </td>
            <td>

@@ -222,17 +222,27 @@ const SEED = [
 //               Deleted (inactive) products count too, so deleting products never
 //               brings the default list back on server restart.
 // force=true  → upsert all (add missing, reactivate soft-deleted)
+const { properCase } = require('./utils/properCase');
+const pc = v => properCase(String(v || '').trim());
+const keyOf = (g, make, coo) => [g, make, coo].map(v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '')).join('|');
+
+// force=false → only seed a brand-new, completely empty database (first install).
+//               Deleted (inactive) products count too, so deleting products never
+//               brings the default list back on server restart.
+// force=true  → upsert all (add missing, reactivate soft-deleted). Names are matched ignoring
+//               capitals / spaces / symbols, and saved in proper case.
 async function seedProducts(force = false) {
   const count = await Product.countDocuments({});
   if (!force && count > 0) return 0;
 
   if (force) {
-    // Upsert mode: insert missing, reactivate soft-deleted
+    const all = await Product.find({});
+    const byKey = {}; all.forEach(p => { byKey[keyOf(p.group, p.make, p.coo)] = byKey[keyOf(p.group, p.make, p.coo)] || p; });
     let inserted = 0;
     for (const p of SEED) {
-      const exists = await Product.findOne({ group: p.group, make: p.make || '', coo: p.coo || '' });
+      const exists = byKey[keyOf(p.group, p.make, p.coo)];
       if (!exists) {
-        await Product.create({ group: p.group, name: p.group, make: p.make || '', coo: p.coo || '', grade: '', purity: '', itemPackage: '', unit: 'kg', isActive: true });
+        await Product.create({ group: pc(p.group), name: pc(p.group), make: pc(p.make), coo: pc(p.coo), grade: '', purity: '', itemPackage: '', unit: 'kg', isActive: true });
         inserted++;
       } else if (!exists.isActive) {
         exists.isActive = true;
@@ -242,10 +252,9 @@ async function seedProducts(force = false) {
     }
     return inserted;
   } else {
-    // Fresh insert
     const docs = SEED.map(p => ({
-      group: p.group, name: p.group,
-      make: p.make || '', coo: p.coo || '',
+      group: pc(p.group), name: pc(p.group),
+      make: pc(p.make), coo: pc(p.coo),
       grade: '', purity: '', itemPackage: '', unit: 'kg', isActive: true,
     }));
     await Product.insertMany(docs);
@@ -254,4 +263,24 @@ async function seedProducts(force = false) {
   }
 }
 
-module.exports = { seedProducts, SEED };
+// One-time: convert every product already in the database to proper case
+// ("ADIPIC ACID" → "Adipic Acid"). Runs once per database (remembered in Settings), on server start.
+async function properCaseExistingProducts() {
+  const Setting = require('./models/Setting');
+  const KEY = 'properCaseV1';
+  if (await Setting.findOne({ key: KEY })) return 0;
+  const FIELDS = ['group', 'name', 'make', 'coo', 'grade', 'purity', 'itemPackage'];
+  const all = await Product.find({}, FIELDS).lean();
+  const ops = [];
+  all.forEach(p => {
+    const set = {};
+    FIELDS.forEach(f => { if (typeof p[f] === 'string' && p[f]) { const v = pc(p[f].replace(/\s+/g, ' ')); if (v !== p[f]) set[f] = v; } });
+    if (Object.keys(set).length) ops.push({ updateOne: { filter: { _id: p._id }, update: { $set: set } } });
+  });
+  if (ops.length) await Product.bulkWrite(ops);
+  await Setting.create({ key: KEY, value: new Date().toISOString() });
+  console.log(`Proper case: ${ops.length} of ${all.length} products converted`);
+  return ops.length;
+}
+
+module.exports = { seedProducts, properCaseExistingProducts, SEED };

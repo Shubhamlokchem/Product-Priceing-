@@ -1,6 +1,10 @@
 const router = require('express').Router();
 const Product = require('../models/Product');
 const { protect, adminOnly } = require('../middleware/auth');
+const { properCase } = require('../utils/properCase');
+// Product text is always saved in proper case ("ADIPIC ACID" → "Adipic Acid"), whatever case it was typed in
+const TEXT_FIELDS = ['group', 'name', 'make', 'coo', 'grade', 'purity', 'itemPackage'];
+const pc = v => properCase(String(v ?? '').replace(/\s+/g, ' ').trim());
 const { clearBoardCache } = require('./prices');
 // Product changes (add, edit, rename, delete) clear the shared price-board data
 router.use((req, res, next) => { if (req.method !== 'GET') clearBoardCache(); next(); });
@@ -58,7 +62,8 @@ router.post('/bulk-update', protect, async (req, res) => {
     const allowed = ['make', 'coo', 'grade', 'purity', 'itemPackage', 'unit'];
     if (!Array.isArray(ids) || !ids.length) return res.status(400).json({ message: 'No products selected' });
     if (!allowed.includes(field)) return res.status(400).json({ message: 'Invalid field' });
-    const r = await Product.updateMany({ _id: { $in: ids }, isActive: true }, { $set: { [field]: String(value ?? '').trim() } });
+    const val = TEXT_FIELDS.includes(field) ? pc(value) : String(value ?? '').trim();
+    const r = await Product.updateMany({ _id: { $in: ids }, isActive: true }, { $set: { [field]: val } });
     res.json({ message: `${field} updated for ${r.modifiedCount} products`, count: r.matchedCount });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -71,7 +76,7 @@ router.post('/bulk-update', protect, async (req, res) => {
 router.post('/rename-group', protect, async (req, res) => {
   try {
     const from = String(req.body.from || '').trim();
-    const to = String(req.body.to || '').trim().toUpperCase();
+    const to = pc(req.body.to);
     if (!from || !to) return res.status(400).json({ message: 'Old and new group names are required' });
     if (from === to) return res.json({ count: 0 });
     const r = await Product.updateMany({ group: from }, { $set: { group: to, name: to } });
@@ -97,10 +102,10 @@ router.post('/', protect, async (req, res) => {
     const { group, name, make, coo, grade, purity, itemPackage, unit, stock } = req.body;
     if (!group) return res.status(400).json({ message: 'Chemical group is required' });
     const product = await Product.create({
-      group: group.trim().toUpperCase(),
-      name: (name || group).trim().toUpperCase(),
-      make: make || '', coo: coo || '', grade: grade || '',
-      purity: purity || '', itemPackage: itemPackage || '',
+      group: pc(group),
+      name: pc(name || group),
+      make: pc(make), coo: pc(coo), grade: pc(grade),
+      purity: pc(purity), itemPackage: pc(itemPackage),
       unit: unit || 'kg', stock: String(stock || '').trim().slice(0, 40), createdBy: req.user.id,
     });
     res.status(201).json(product);
@@ -115,8 +120,7 @@ router.put('/:id', protect, async (req, res) => {
     const allowed = ['group', 'name', 'make', 'coo', 'grade', 'purity', 'itemPackage', 'unit', 'starred', 'stock'];
     const update = {};
     allowed.forEach(f => { if (req.body[f] !== undefined) update[f] = req.body[f]; });
-    if (update.group) update.group = update.group.toUpperCase();
-    if (update.name)  update.name  = update.name.toUpperCase();
+    TEXT_FIELDS.forEach(f => { if (typeof update[f] === 'string') update[f] = pc(update[f]); });
     const product = await Product.findByIdAndUpdate(req.params.id, update, { new: true });
     if (!product) return res.status(404).json({ message: 'Product not found' });
     res.json(product);

@@ -3,7 +3,9 @@ import NoSleep from 'nosleep.js';
 import api from '../../api/axios';
 import { targetText } from '../../utils/target';
 import { OPEN_BOARD } from '../../utils/sso';
+import { useAuth } from '../../context/AuthContext';
 import { stockTag } from '../../utils/stock';
+import { properCase } from '../../utils/properCase';
 import '../Dashboard.css';
 // Target shown everywhere: saved range if the admin typed one, otherwise market +2% to +5%
 // Version of the TV boards. Hover over "LIVE PRICE INDEX" on a board to see which version the site is running.
@@ -81,14 +83,7 @@ const tgtOf = it => targetText(it.target, it.targetMax, it.price);
 const REFRESH_SEC = 7;
 const BOARD_DAYS = 3; // a price stays on the TV boards for this many days, then drops off
 
-// Proper case for TV boards: "ADIPIC ACID" -> "Adipic Acid", "1-BROMO 3-CHLORO" -> "1-Bromo 3-Chloro".
-// Short codes stay in capitals (USA, UK, BASF, KH, PVC …); numbers / % / ₹ are untouched.
-const KEEP_CAPS = new Set(['ISO','USA','UK','UAE','EU','KSA','BASF','KH','LG','SK','SKC','INEOS','PVC','PET','HDPE','LDPE','LLDPE','PP','PE','MEG','DEG','TEG','IPA','MEK','DMF','DMSO','THF','EDTA','PEG','PPG','LAB','LABSA','SLES','SLS','CAS','HSN','FOB','CIF','CFR','EXW','GST','DCS','LR','AR','IP','BP','USP','EP','NF','JP','AM','PM']);
-const properCase = (v) => String(v ?? '').replace(/[A-Za-z][A-Za-z']*/g, w => {
- const up = w.toUpperCase();
- if (KEEP_CAPS.has(up)) return up;
- return up.charAt(0) + up.slice(1).toLowerCase();
-});
+// Proper case for the boards comes from utils/properCase (same rules the server uses when saving)
 
 // "09 Dec 10:45 AM" — date + time the price was last saved (shown on Price Board 2).
 // Falls back to the date only when there is no saved time.
@@ -108,7 +103,7 @@ const fmtDate = (d) => {
 
 /* ── Shared TV top bar (Price Board 1 & 2) ──
    Right side = separate glass chips: LIVE · refresh ring · pages · clock · text size · export / full screen / exit */
-function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, progressPct, onPrev, onNext, onExit, textScale, onTextScale, onExport }) {
+function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, progressPct, onPrev, onNext, onExit, textScale, onTextScale, onExport, viewOnly }) {
  const [now, setNow] = useState(new Date());
  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
  // full-screen toggle (browser Fullscreen API)
@@ -248,10 +243,10 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
      )}
     </button>
 
-    {/* exit */}
-    <button onClick={() => { if (document.fullscreenElement) document.exitFullscreen?.(); onExit(); }} title="Exit" aria-label="Exit" style={iconB()} {...hov('#ef4444')}>
+    {/* exit (not shown on a view-only board) */}
+    {!viewOnly && <button onClick={() => { if (document.fullscreenElement) document.exitFullscreen?.(); onExit(); }} title="Exit" aria-label="Exit" style={iconB()} {...hov('#ef4444')}>
      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
-    </button>
+    </button>}
    </div>
    {/* page progress line */}
    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: 'rgba(255,255,255,0.08)' }}>
@@ -395,6 +390,9 @@ function GroupRow({ group, groupItems, showCost = true }) {
 }
 
 export default function AdminPricing() {
+ const { user } = useAuth();
+ // Opened from the Lok CRM on Price Board 2: everyone except an admin only sees the board (no exit, no export)
+ const viewOnly = OPEN_BOARD === '2' && user?.role !== 'admin';
  const today = new Date().toLocaleDateString('en-CA'); // local date (IST), YYYY-MM-DD
  const [date, setDate] = useState(today);
  const [items, setItems] = useState([]);
@@ -615,58 +613,34 @@ export default function AdminPricing() {
   const HDR_FS = Math.max(11, Math.min(20.5 * Math.max(1, window.innerHeight / 1080), COLHDR_H * 0.68, Math.round(ROW_H2 * 0.58 * 2) / 2 - 1.5));
   const big = Math.max(1, window.innerHeight / 1080);   // 4K / large screens get proportionally bigger text
   let FS = Math.max(12, Math.min(34 * big * Math.max(1, tvScale), Math.round(ROW_H2 * 0.84 * 2) / 2));   // data text ≈ 84% of the row height
-  // A few long notes (e.g. Origin "Food Grade 85% under clearance") must not shrink the whole board.
-  // When the columns don't fit, the widest text columns are capped; only those long cells get smaller text (cellFs).
+  // ONE font size for every row and column: each column is as wide as its longest text, so nothing is cut.
+  // Only when all columns together are wider than the screen does the whole board's font get a little smaller.
   const sum = a => a.reduce((x, y) => x + y, 0);
-  const isTextCol = d => !!d.wrap;
-  const capText = arr => {
-   if (sum(arr) <= boardW) return { w: arr, cap: Infinity };
-   const fixed = sum(arr.filter((_, i) => !isTextCol(cols2[i])));
-   const texts = arr.filter((_, i) => isTextCol(cols2[i]));
-   const avail = boardW - fixed;
-   if (avail <= 0 || !texts.length) return { w: arr, cap: 0 };
-   // product names get the most room, then make; notes in other columns are squeezed first
-   const wt = d => (d.h === 'PRODUCT' ? 2.2 : d.h === 'MAKE' ? 1.4 : 1);
-   const hdrW = cols2.map(d => Math.ceil(tw2(d.h, `900 ${HDR_FS}px ${mono}`, 1) + PADX + 2));   // never narrower than the header
-   const capped = c => arr.map((w, i) => (isTextCol(cols2[i]) ? Math.min(w, Math.max(hdrW[i], c * wt(cols2[i]))) : w));
-   let lo = 0, hi = Math.max(...texts);
-   for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (sum(capped(mid)) > boardW) hi = mid; else lo = mid; }
-   return { w: capped(lo).map(Math.floor), cap: lo };
-  };
-  let fit = capText(needFor(FS));
-  // only when even the squeezed columns don't fit the screen does the whole font get smaller
-  for (let k = 0; k < 10 && (sum(fit.w) > boardW || fit.cap * 2.2 < FS * 6) && FS > 10; k++) {
-   FS = Math.max(10, Math.floor(FS * 0.92 * 2) / 2);
-   fit = capText(needFor(FS));
+  let need = needFor(FS);
+  for (let k = 0; k < 20 && sum(need) > boardW && FS > 10; k++) {
+   FS = Math.max(10, Math.floor(FS * 0.95 * 2) / 2);
+   need = needFor(FS);
   }
-  let need = fit.w;
-  // spare width goes to the text columns (product gets the most), so the board fills the screen
-  const spare = Math.max(0, boardW - need.reduce((a, b) => a + b, 0));
-  // spare width is spread over every column (product gets the most) so columns sit evenly apart
-  const share = { PRODUCT: 3, MAKE: 1.5, 'SR NO.': 0.3 };
+  // spare width is spread over the columns — the PRODUCT column gets the biggest share
+  const spare = Math.max(0, boardW - sum(need));
+  const share = { PRODUCT: 6, MAKE: 1.5, 'SR NO.': 0.3 };
   const shareOf = d => share[d.h] ?? 1;
   const shareSum = cols2.reduce((a, d) => a + shareOf(d), 0) || 1;
   const COLW = cols2.map((d, i) => Math.floor(need[i] + spare * shareOf(d) / shareSum));
   const COLS = COLW.map(w => `${w}px`).join(' ');
-  // Text too long for its column gets a smaller font (down to 55%), so it still shows in full where possible
-  const cellFs = (d, ci, text) => {
-   if (!isTextCol(d)) return undefined;
-   const w = tw2(text.replace(/\d/g, '0'), `${d.st?.fontWeight || 400} ${FS}px ${mono}`) * 1.03;
-   const room = COLW[ci] - PADX;
-   return w <= room ? undefined : Math.max(Math.round(FS * 0.55), Math.floor(FS * room / w * 2) / 2);
-  };
+  const cellFs = () => undefined;   // no per-cell smaller text any more — every cell uses the same font size
   const cell = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: twoCols ? '0 5px' : '0 8px' };   // must stay below PADX/2 so measured widths are never cut
   // long text (product / make / coo / grade / pack) may wrap to 2 lines in 2-column mode
   const wrap = twoCols ? { whiteSpace: 'normal', lineHeight: 1.15, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'break-word' } : {};
 
   return (
    <div style={{ position: 'fixed', inset: 0, background: '#04122b', zIndex: 1000, display: 'flex', flexDirection: 'column', fontFamily: "'Inter','Segoe UI',sans-serif" }}>
-    <TvTopBar height={HDR_H} date={date} live={rows2.length} countdown={countdown} textScale={tvScale} onTextScale={changeTvScale} onExport={exportBoard}
+    <TvTopBar height={HDR_H} date={date} live={rows2.length} countdown={countdown} textScale={tvScale} onTextScale={changeTvScale} onExport={viewOnly ? undefined : exportBoard}
      page={cur2} pages={pages2} pageCountdown={tv2Countdown}
      progressPct={pages2 > 1 ? ((TV2_PAGE_SEC - tv2Countdown) / TV2_PAGE_SEC) * 100 : null}
      onPrev={() => { setTv2Page(p => (p - 1 + pages2) % pages2); setTv2Countdown(TV2_PAGE_SEC); }}
      onNext={() => { setTv2Page(p => (p + 1) % pages2); setTv2Countdown(TV2_PAGE_SEC); }}
-     onExit={() => setTv2Mode(false)} />
+     onExit={() => setTv2Mode(false)} viewOnly={viewOnly} />
     <PriceTerms />
 
 

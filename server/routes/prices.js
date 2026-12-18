@@ -4,6 +4,8 @@ const Product = require('../models/Product');
 const { protect } = require('../middleware/auth');
 // Users (non-admins) have the same rights as admins on Dashboard, Manage Products and Queries.
 // Only account management (Create / Manage IDs) stays admin-only.
+// Payment term is only changed when it is sent (old screens / imports that don't send it keep the saved one)
+const payTerm = v => (v === undefined ? {} : { paymentTerm: String(v ?? '').trim().slice(0, 30) });
 const numOrNull = v => (v !== null && v !== undefined && v !== '' && !isNaN(v)) ? Number(v) : null;
 // Cost is internal — only admins receive it. Users get market + target (view only).
 const hideInternal = (req, obj) => { if (req.user?.role !== 'admin') { delete obj.cost; } return obj; };
@@ -86,6 +88,7 @@ router.get('/latest', protect, async (req, res) => {
         date:      latest?.date      ?? null,
         notes:     latest?.notes     ?? '',
         ex:        latest?.ex        ?? '',
+        paymentTerm: latest?.paymentTerm ?? '',
         updatedAt: latest?.updatedAt ?? null,
       });
     });
@@ -118,6 +121,7 @@ router.get('/date/:date', protect, async (req, res) => {
         date:      entry ? req.params.date : null,
         notes:     entry?.notes     ?? '',
         ex:        entry?.ex        ?? '',
+        paymentTerm: entry?.paymentTerm ?? '',
         updatedAt: entry?.updatedAt ?? null,
       });
     });
@@ -148,7 +152,8 @@ router.get('/compare', protect, async (req, res) => {
     const { group, from, to } = req.query;
     if (!group) return res.status(400).json({ message: 'group is required' });
 
-    const products = await Product.find({ group: group.toUpperCase(), isActive: true });
+    const esc = String(group).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const products = await Product.find({ group: new RegExp(`^${esc}$`, 'i'), isActive: true });
     if (!products.length) return res.json([]);
 
     const productIds = products.map(p => p._id);
@@ -253,12 +258,12 @@ const savePrice = async (productId, date, fields) => {
 
 router.post('/', protect, async (req, res) => {
   try {
-    const { productId, price, date, currency, notes, ex, cost, target, targetMax } = req.body;
+    const { productId, price, date, currency, notes, ex, cost, target, targetMax, paymentTerm } = req.body;
     if (!productId || price === undefined || !date)
       return res.status(400).json({ message: 'productId, price and date are required' });
 
     const saved = await savePrice(productId, date,
-      { price: numOrNull(price), cost: numOrNull(cost), target: numOrNull(target), targetMax: numOrNull(targetMax), currency: currency || 'INR', notes: notes || '', ex: ex || '', updatedBy: req.user.id });
+      { price: numOrNull(price), cost: numOrNull(cost), target: numOrNull(target), targetMax: numOrNull(targetMax), currency: currency || 'INR', notes: notes || '', ex: ex || '', ...payTerm(paymentTerm), updatedBy: req.user.id });
     const entry = await PriceEntry.findById(saved._id).populate('product');
     res.json(entry);
   } catch (err) {
@@ -274,10 +279,10 @@ router.post('/bulk', protect, async (req, res) => {
       return res.status(400).json({ message: 'date and prices array required' });
 
     const results = await Promise.all(
-      prices.map(({ productId, price, notes, currency, ex, cost, target, targetMax }) => {
+      prices.map(({ productId, price, notes, currency, ex, cost, target, targetMax, paymentTerm }) => {
         const priceValue = (price !== null && price !== undefined && !isNaN(price)) ? price : null;
         return savePrice(productId, date,
-          { price: priceValue, cost: numOrNull(cost), target: numOrNull(target), targetMax: numOrNull(targetMax), currency: currency || 'INR', notes: notes || '', ex: ex || '', updatedBy: req.user.id });
+          { price: priceValue, cost: numOrNull(cost), target: numOrNull(target), targetMax: numOrNull(targetMax), currency: currency || 'INR', notes: notes || '', ex: ex || '', ...payTerm(paymentTerm), updatedBy: req.user.id });
       })
     );
     res.json({ message: `${results.length} prices updated for ${date}`, count: results.length });
