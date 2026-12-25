@@ -23,13 +23,13 @@ export default function KeepAlivePages({ base, pages, fallbackTo, preload = [] }
   const y = scrollOf.current[active.key] || 0;
   requestAnimationFrame(() => window.scrollTo(0, y));
   window.dispatchEvent(new CustomEvent('lok:page-shown', { detail: active.key }));
- }, [active?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+ }, [active?.key]);
 
  // A moment after opening, download the other pages' code in the background so their first open is instant too
  useEffect(() => {
   const t = setTimeout(() => preload.forEach(fn => { try { fn(); } catch { /* ignore */ } }), 1500);
   return () => clearTimeout(t);
- }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ }, []);
 
  if (!active) return <Navigate to={fallbackTo} replace />;
  return pages.filter(p => p.key === active.key || visited.has(p.key)).map(p => (

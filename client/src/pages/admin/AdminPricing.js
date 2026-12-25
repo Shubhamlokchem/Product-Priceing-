@@ -502,7 +502,7 @@ export default function AdminPricing() {
   finally { inFlight.current = false; if (showSpinner) setLoading(false); }
  }, [date]);
  // Closing a TV board brings the dashboard's own data up to date again
- useEffect(() => { if (!tvMode && !tv2Mode) loadData(false); }, [tvMode, tv2Mode]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(() => { if (!tvMode && !tv2Mode) loadData(false); }, [tvMode, tv2Mode]);
  // Coming back to a hidden tab / TV input refreshes straight away
  useEffect(() => {
   const onVis = () => { if (!document.hidden) loadData(false); };
