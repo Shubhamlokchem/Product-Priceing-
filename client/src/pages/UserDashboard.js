@@ -2,6 +2,10 @@ import { useEffect, lazy } from 'react';
 import KeepAlivePages from '../components/KeepAlivePages';
 import Sidebar from '../components/Sidebar';
 import AdminPricing from './admin/AdminPricing';
+import { useAuth } from '../context/AuthContext';
+import { pagesOf } from '../utils/pages';
+import api from '../api/axios';
+import './Dashboard.css';
 // Pages other than the Dashboard are separate downloads, fetched in the background after opening
 const load = {
  products: () => import('./admin/AdminProducts'),
@@ -13,10 +17,6 @@ const AdminProducts = lazy(load.products);
 const AdminHistory = lazy(load.history);
 const AdminQueries = lazy(load.queries);
 const PriceCompare = lazy(load.compare);
-import { useAuth } from '../context/AuthContext';
-import { pagesOf } from '../utils/pages';
-import api from '../api/axios';
-import './Dashboard.css';
 
 // User panel: shows only the pages the admin ticked for this account on Create / Manage IDs.
 // Create / Manage IDs itself is never available to users.
