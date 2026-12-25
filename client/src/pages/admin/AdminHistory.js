@@ -23,7 +23,7 @@ export default function AdminHistory() {
  const [showDropdown, setShowDropdown] = useState(false);
 
  useEffect(() => {
- Promise.all([api.get('/products'), api.get('/products/groups')]).then(([pr, gr]) => {
+ Promise.all([api.getCached('/products'), api.getCached('/products/groups')]).then(([pr, gr]) => {
  setProducts(pr.data);
  setGroups(gr.data);
  });

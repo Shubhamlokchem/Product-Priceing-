@@ -1,12 +1,18 @@
-import { useEffect, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, lazy } from 'react';
+import KeepAlivePages from '../components/KeepAlivePages';
 import Sidebar from '../components/Sidebar';
 import AdminPricing from './admin/AdminPricing';
-// Pages other than the Dashboard load only when opened
-const AdminProducts = lazy(() => import('./admin/AdminProducts'));
-const AdminHistory = lazy(() => import('./admin/AdminHistory'));
-const AdminQueries = lazy(() => import('./admin/AdminQueries'));
-const PriceCompare = lazy(() => import('./PriceCompare'));
+// Pages other than the Dashboard are separate downloads, fetched in the background after opening
+const load = {
+ products: () => import('./admin/AdminProducts'),
+ history: () => import('./admin/AdminHistory'),
+ queries: () => import('./admin/AdminQueries'),
+ compare: () => import('./PriceCompare'),
+};
+const AdminProducts = lazy(load.products);
+const AdminHistory = lazy(load.history);
+const AdminQueries = lazy(load.queries);
+const PriceCompare = lazy(load.compare);
 import { useAuth } from '../context/AuthContext';
 import { pagesOf } from '../utils/pages';
 import api from '../api/axios';
@@ -35,6 +41,8 @@ export default function UserDashboard() {
    }
   }).catch(() => {});
  }, []);
+ // warm up the lists other pages need
+ useEffect(() => { const t = setTimeout(() => api.prefetch(['/products', '/products/groups']), 1200); return () => clearTimeout(t); }, []);
 
  const allowed = pagesOf(user);
  const pages = ALL.filter(p => allowed.includes(p.key));
@@ -50,15 +58,9 @@ export default function UserDashboard() {
    No pages have been given to your account yet. Please contact the admin.
   </div>
  ) : (
- <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
- <Routes>
- {pages.map(p => p.path === null
-  ? <Route key={p.key} index element={p.el} />
-  : <Route key={p.key} path={p.path} element={p.el} />)}
- {!allowed.includes('dashboard') && <Route index element={<Navigate to={home.to} replace />} />}
- <Route path="*" element={<Navigate to={home.to} replace />} />
- </Routes>
- </Suspense>
+ <KeepAlivePages base="/dashboard" fallbackTo={home.to}
+  pages={pages.map(p => ({ key: p.key, path: p.path || '', el: p.el }))}
+  preload={pages.map(p => load[p.key]).filter(Boolean)} />
  )}
  </main>
  </div>

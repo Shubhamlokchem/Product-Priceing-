@@ -122,10 +122,10 @@ export default function AdminProducts() {
  setLoading(true); setMsg(null);
  try {
  const [prodRes, priceRes, grpRes, latestRes] = await Promise.all([
- api.get('/products'),
- api.get(`/prices/date/${date}`),
- api.get('/products/groups'),
- api.get('/prices/latest'),
+ api.getCached('/products', 15000),
+ api.getCached(`/prices/date/${date}`, 15000),
+ api.getCached('/products/groups', 15000),
+ api.getCached('/prices/latest', 15000),
  ]);
  setProducts(prodRes.data);
  setGroups(grpRes.data);

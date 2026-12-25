@@ -28,7 +28,7 @@ export default function AdminQueries() {
 
  // Load product list when the form opens
  useEffect(() => {
-  if (showForm && !allProducts.length) api.get('/products').then(r => setAllProducts(r.data)).catch(() => {});
+  if (showForm && !allProducts.length) api.getCached('/products').then(r => setAllProducts(r.data)).catch(() => {});
  }, [showForm, allProducts.length]);
 
  // Close picker on outside click
@@ -56,6 +56,12 @@ export default function AdminQueries() {
  };
 
  useEffect(() => { load(); }, []);
+ // Pages stay open in the background; coming back to Queries fetches the newest ones
+ useEffect(() => {
+  const h = e => { if (e.detail === 'queries') load(); };
+  window.addEventListener('lok:page-shown', h);
+  return () => window.removeEventListener('lok:page-shown', h);
+ }, []);
 
  const submitReply = async (id) => {
  if (!replyText.trim()) return;

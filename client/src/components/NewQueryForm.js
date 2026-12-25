@@ -20,7 +20,7 @@ export default function NewQueryForm({ onDone, setMsg }) {
  const newNameRef = useRef(null);
 
  // Load the product list once
- useEffect(() => { api.get('/products').then(r => setAllProducts(r.data)).catch(() => {}); }, []);
+ useEffect(() => { api.getCached('/products').then(r => setAllProducts(r.data)).catch(() => {}); }, []);
 
  // Close picker on outside click
  useEffect(() => {

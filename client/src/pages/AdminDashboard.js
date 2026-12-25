@@ -1,14 +1,24 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
+import KeepAlivePages from '../components/KeepAlivePages';
 import AdminPricing from './admin/AdminPricing';
-// Pages other than the Dashboard load only when opened (charts etc. are big)
-const AdminProducts = lazy(() => import('./admin/AdminProducts'));
-const AdminHistory = lazy(() => import('./admin/AdminHistory'));
-const AdminUsers = lazy(() => import('./admin/AdminUsers'));
-const AdminQueries = lazy(() => import('./admin/AdminQueries'));
-const PriceCompare = lazy(() => import('./PriceCompare'));
+import api from '../api/axios';
 import './Dashboard.css';
+
+// Pages other than the Dashboard are separate downloads; they are fetched in the background
+// a moment after the dashboard opens, so clicking them is instant.
+const load = {
+ products: () => import('./admin/AdminProducts'),
+ history: () => import('./admin/AdminHistory'),
+ users: () => import('./admin/AdminUsers'),
+ queries: () => import('./admin/AdminQueries'),
+ compare: () => import('./PriceCompare'),
+};
+const AdminProducts = lazy(load.products);
+const AdminHistory = lazy(load.history);
+const AdminUsers = lazy(load.users);
+const AdminQueries = lazy(load.queries);
+const PriceCompare = lazy(load.compare);
 
 const links = [
  { to: '/admin', label: 'Dashboard', icon: '' },
@@ -19,22 +29,23 @@ const links = [
  { to: '/admin/users', label: 'Create / Manage IDs', icon: '' },
 ];
 
+const pages = [
+ { key: 'dashboard', path: '', el: <AdminPricing /> },
+ { key: 'products', path: 'products', el: <AdminProducts /> },
+ { key: 'history', path: 'history', el: <AdminHistory /> },
+ { key: 'compare', path: 'compare', el: <PriceCompare adminMode /> },
+ { key: 'queries', path: 'queries', el: <AdminQueries /> },
+ { key: 'users', path: 'users', el: <AdminUsers /> },
+];
+
 export default function AdminDashboard() {
+ // warm up the lists other pages need
+ useEffect(() => { const t = setTimeout(() => api.prefetch(['/products', '/products/groups']), 1200); return () => clearTimeout(t); }, []);
  return (
  <div className="dashboard-layout">
  <Sidebar links={links} />
  <main className="dashboard-main">
- <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
- <Routes>
- <Route index element={<AdminPricing />} />
- <Route path="products" element={<AdminProducts />} />
- <Route path="history" element={<AdminHistory />} />
- <Route path="compare" element={<PriceCompare adminMode />} />
- <Route path="queries" element={<AdminQueries />} />
- <Route path="users" element={<AdminUsers />} />
- <Route path="*" element={<Navigate to="/admin" replace />} />
- </Routes>
- </Suspense>
+  <KeepAlivePages base="/admin" pages={pages} fallbackTo="/admin" preload={Object.values(load)} />
  </main>
  </div>
  );

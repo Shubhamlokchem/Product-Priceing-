@@ -486,9 +486,10 @@ export default function AdminPricing() {
   try {
    const boardOnly = boardOnRef.current && !showSpinner;
    const [priceRes, grpRes, latestRes] = await Promise.all([
-    boardOnly ? null : api.get(`/prices/date/${date}`),
-    boardOnly ? null : api.get('/products/groups'),
-    api.get('/prices/latest'),
+    // opening the page may use lists fetched a moment ago; the 7-second refresh always asks the server
+    boardOnly ? null : (showSpinner ? api.getCached(`/prices/date/${date}`, 15000) : api.get(`/prices/date/${date}`)),
+    boardOnly ? null : (showSpinner ? api.getCached('/products/groups', 15000) : api.get('/products/groups')),
+    showSpinner ? api.getCached('/prices/latest', 15000) : api.get('/prices/latest'),
    ]);
    if (priceRes) setIfChanged('items', priceRes.data, setItems);
    if (grpRes) setIfChanged('groups', grpRes.data, setGroups);

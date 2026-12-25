@@ -241,8 +241,8 @@ export default function PriceCompare({ adminMode }) {
  const [loading, setLoading] = useState(false);
 
  useEffect(() => {
-  api.get('/products/groups').then(r => setGroups(r.data)).catch(() => {});
-  api.get('/products').then(r => setAllProducts(r.data)).catch(() => {});
+  api.getCached('/products/groups').then(r => setGroups(r.data)).catch(() => {});
+  api.getCached('/products').then(r => setAllProducts(r.data)).catch(() => {});
  }, []);
 
  const setRange = (days) => {
