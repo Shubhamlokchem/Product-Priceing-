@@ -1,11 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import AdminPricing from './admin/AdminPricing';
-import AdminProducts from './admin/AdminProducts';
-import AdminHistory from './admin/AdminHistory';
-import AdminUsers from './admin/AdminUsers';
-import AdminQueries from './admin/AdminQueries';
-import PriceCompare from './PriceCompare';
+// Pages other than the Dashboard load only when opened (charts etc. are big)
+const AdminProducts = lazy(() => import('./admin/AdminProducts'));
+const AdminHistory = lazy(() => import('./admin/AdminHistory'));
+const AdminUsers = lazy(() => import('./admin/AdminUsers'));
+const AdminQueries = lazy(() => import('./admin/AdminQueries'));
+const PriceCompare = lazy(() => import('./PriceCompare'));
 import './Dashboard.css';
 
 const links = [
@@ -22,6 +24,7 @@ export default function AdminDashboard() {
  <div className="dashboard-layout">
  <Sidebar links={links} />
  <main className="dashboard-main">
+ <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
  <Routes>
  <Route index element={<AdminPricing />} />
  <Route path="products" element={<AdminProducts />} />
@@ -31,6 +34,7 @@ export default function AdminDashboard() {
  <Route path="users" element={<AdminUsers />} />
  <Route path="*" element={<Navigate to="/admin" replace />} />
  </Routes>
+ </Suspense>
  </main>
  </div>
  );

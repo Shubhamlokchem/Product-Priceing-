@@ -81,6 +81,9 @@ const LEFT_COLS = new Set(['PRODUCT', 'MAKE', 'ORIGIN', 'EX']);
 const tgtOf = it => targetText(it.target, it.targetMax, it.price);
 
 const REFRESH_SEC = 7;
+// One shared canvas for measuring text widths (creating a new one on every render is wasteful)
+let _measureCtx = null;
+const measureCtx = () => (_measureCtx || (_measureCtx = document.createElement('canvas').getContext('2d')));
 const BOARD_DAYS = 3; // a price stays on the TV boards for this many days, then drops off
 
 // Proper case for the boards comes from utils/properCase (same rules the server uses when saving)
@@ -429,6 +432,7 @@ export default function AdminPricing() {
  const TV_PAGE_SEC = 15;        // seconds before auto-advance
  const [tvCountdown, setTvCountdown] = useState(TV_PAGE_SEC);
  const [latestItems, setLatestItems] = useState([]); // always-latest prices for TV mode
+ const boardCache = useRef({});   // cached board layouts (see Price Board 1 / 2)
  const groupDDRef = useRef(null);
  const productDDRef = useRef(null);
 
@@ -461,25 +465,49 @@ export default function AdminPricing() {
   finally { setRibbonSaving(false); }
  };
 
+ // Auto refresh. While a TV board is open only the board's own data (/prices/latest) is fetched.
+ // Nothing is fetched while the tab is hidden, a new refresh never starts while one is still running,
+ // and the screen only re-draws when the prices really changed.
+ const boardOnRef = useRef(false);
+ boardOnRef.current = tvMode || tv2Mode;
+ const inFlight = useRef(false);
+ const sigRef = useRef({});
+ const setIfChanged = (key, data, setter) => {
+  const sig = JSON.stringify(data);
+  if (sigRef.current[key] === sig) return;
+  sigRef.current[key] = sig;
+  setter(data);
+ };
  const loadData = useCallback(async (showSpinner = false) => {
+  if (!showSpinner && (inFlight.current || document.hidden)) return;
+  inFlight.current = true;
   if (showSpinner) setLoading(true);
   setError('');
   try {
+   const boardOnly = boardOnRef.current && !showSpinner;
    const [priceRes, grpRes, latestRes] = await Promise.all([
-    api.get(`/prices/date/${date}`),
-    api.get('/products/groups'),
+    boardOnly ? null : api.get(`/prices/date/${date}`),
+    boardOnly ? null : api.get('/products/groups'),
     api.get('/prices/latest'),
    ]);
-   setItems(priceRes.data);
-   setGroups(grpRes.data);
+   if (priceRes) setIfChanged('items', priceRes.data, setItems);
+   if (grpRes) setIfChanged('groups', grpRes.data, setGroups);
    // Price board shows a price for 3 days only (the day it is updated + 2 more days).
    // After that it drops off the boards until a new price is entered. History is kept.
    const cutoff = new Date(Date.now() - (BOARD_DAYS - 1) * 86400000).toLocaleDateString('en-CA');
-   setLatestItems(latestRes.data.filter(i => i.date && i.date >= cutoff));
+   setIfChanged('latest', latestRes.data.filter(i => i.date && i.date >= cutoff), setLatestItems);
    setCountdown(REFRESH_SEC);
   } catch (err) { setError(err.response?.data?.message || 'Failed to load'); }
-  finally { if (showSpinner) setLoading(false); }
+  finally { inFlight.current = false; if (showSpinner) setLoading(false); }
  }, [date]);
+ // Closing a TV board brings the dashboard's own data up to date again
+ useEffect(() => { if (!tvMode && !tv2Mode) loadData(false); }, [tvMode, tv2Mode]); // eslint-disable-line react-hooks/exhaustive-deps
+ // Coming back to a hidden tab / TV input refreshes straight away
+ useEffect(() => {
+  const onVis = () => { if (!document.hidden) loadData(false); };
+  document.addEventListener('visibilitychange', onVis);
+  return () => document.removeEventListener('visibilitychange', onVis);
+ }, [loadData]);
 
  useEffect(() => { loadData(true); }, [loadData]);
 
@@ -598,63 +626,70 @@ export default function AdminPricing() {
   const mono = "'Segoe UI','Inter',Arial,sans-serif";   // clean, readable TV font
   // Column widths come from the real text (measured), so words are never cut.
   // If everything doesn't fit the screen width, the font shrinks a little until it does.
-  const mctx2 = document.createElement('canvas').getContext('2d');
-  const tw2 = (t, font, ls = 0) => { mctx2.font = font; const str = String(t ?? ''); return mctx2.measureText(str).width + ls * str.length; };
   const PADX = twoCols ? 10 : 14;   // breathing room between columns (spare width is shared out afterwards)
-  const boardW = window.innerWidth - 12 - 4;
-  const needFor = (fs, hfs = HDR_FS) => cols2.map(d => {
-   const hdr = tw2(d.h, `900 ${hfs}px ${mono}`, 1);
-   const font = d.price ? `400 ${fs + 2}px ${mono}` : `${d.st?.fontWeight || 400} ${fs}px ${mono}`;
-   const timeFont = `400 ${fs * 0.72}px ${mono}`;
-   const meas = t => {
-    if (d.date) {   // "18 Dec 11:58 AM": the time part is drawn at 72% size
-     const [dd, mm, ...tm] = t.split(' ');
-     return (tw2(`${dd} ${mm}`.replace(/\d/g, '0'), font) + (tm.length ? tw2(' ' + tm.join(' ').replace(/\d/g, '0'), timeFont) + fs * 0.35 : 0)) * 1.05;
-    }
-    return tw2(t.replace(/\d/g, '0'), font) * (d.wrap ? 1.03 : 1.08);   // digits are equal-width on the board
+  // Measuring every cell's text is the slow part, so the column widths / font size are worked out only
+  // when the prices, the screen size or the text size change — not on every one-second clock tick.
+  const b2key = [latestItems, tvScale, window.innerWidth, window.innerHeight];
+  const b2c = boardCache.current.b2;
+  const { FS, HFS, COLS } = (b2c && b2c.key.every((v, i) => v === b2key[i])) ? b2c : (boardCache.current.b2 = (() => {
+   const mctx2 = measureCtx();
+   const tw2 = (t, font, ls = 0) => { mctx2.font = font; const str = String(t ?? ''); return mctx2.measureText(str).width + ls * str.length; };
+   const boardW = window.innerWidth - 12 - 4;
+   const needFor = (fs, hfs = HDR_FS) => cols2.map(d => {
+    const hdr = tw2(d.h, `900 ${hfs}px ${mono}`, 1);
+    const font = d.price ? `400 ${fs + 2}px ${mono}` : `${d.st?.fontWeight || 400} ${fs}px ${mono}`;
+    const timeFont = `400 ${fs * 0.72}px ${mono}`;
+    const meas = t => {
+     if (d.date) {   // "18 Dec 11:58 AM": the time part is drawn at 72% size
+      const [dd, mm, ...tm] = t.split(' ');
+      return (tw2(`${dd} ${mm}`.replace(/\d/g, '0'), font) + (tm.length ? tw2(' ' + tm.join(' ').replace(/\d/g, '0'), timeFont) + fs * 0.35 : 0)) * 1.05;
+     }
+     return tw2(t.replace(/\d/g, '0'), font) * (d.wrap ? 1.03 : 1.08);   // digits are equal-width on the board
+    };
+    const val = rows2.reduce((m, it, i) => Math.max(m, meas(properCase(String(d.get(it, i + 1) || '—')))), 0) + (d.price ? (fs + 2) * 1.0 : 0);   // + room for the up / down arrow
+    return Math.ceil(Math.max(hdr, val) + PADX + 2);
+   });
+   // Header text keeps its size; the data inside the rows is bigger (about 75% of the row height)
+   const HDR_FS = Math.max(11, Math.min(20.5 * Math.max(1, window.innerHeight / 1080), COLHDR_H * 0.68, Math.round(ROW_H2 * 0.58 * 2) / 2 - 1.5));
+   const big = Math.max(1, window.innerHeight / 1080);   // 4K / large screens get proportionally bigger text
+   let FS = Math.max(12, Math.min(34 * big * Math.max(1, tvScale), Math.round(ROW_H2 * 0.84 * 2) / 2));   // data text ≈ 84% of the row height
+   // ONE font size for every row and column: each column is as wide as its longest text, so nothing is cut.
+   // Only when all columns together are wider than the screen does the whole board's font get a little smaller.
+   const sum = a => a.reduce((x, y) => x + y, 0);
+   // When it doesn't fit: first the yellow column headers get smaller (down to 65%), only then the row text.
+   let HFS = HDR_FS;
+   let need = needFor(FS, HFS);
+   for (let k = 0; k < 12 && sum(need) > boardW && HFS > Math.max(10, HDR_FS * 0.65); k++) {
+    HFS = Math.max(10, HDR_FS * 0.65, Math.floor(HFS * 0.94 * 2) / 2);
+    need = needFor(FS, HFS);
+   }
+   // Then a rare long note in MAKE / ORIGIN / GRADE / PACK (e.g. "Incoming subject to unsold") is cut with "…"
+   // (full text on hover) instead of making the whole board small. PRODUCT is never cut.
+   const capCols = arr => {
+    if (sum(arr) <= boardW) return arr;
+    const canCap = i => cols2[i].wrap && cols2[i].h !== 'PRODUCT';
+    const hdrW = cols2.map(d => Math.ceil(tw2(d.h, `900 ${HFS}px ${mono}`, 1) + PADX + 2));
+    const wt = d => (d.h === 'MAKE' ? 1.5 : 1);
+    const capped = c => arr.map((w, i) => (canCap(i) ? Math.min(w, Math.max(hdrW[i], c * wt(cols2[i]))) : w));
+    let lo = 0, hi = Math.max(...arr);
+    for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (sum(capped(mid)) > boardW) hi = mid; else lo = mid; }
+    return capped(Math.max(lo, FS * 5)).map(Math.floor);   // a capped column still keeps room for about 10 letters
    };
-   const val = rows2.reduce((m, it, i) => Math.max(m, meas(properCase(String(d.get(it, i + 1) || '—')))), 0) + (d.price ? (fs + 2) * 1.0 : 0);   // + room for the up / down arrow
-   return Math.ceil(Math.max(hdr, val) + PADX + 2);
-  });
-  // Header text keeps its size; the data inside the rows is bigger (about 75% of the row height)
-  const HDR_FS = Math.max(11, Math.min(20.5 * Math.max(1, window.innerHeight / 1080), COLHDR_H * 0.68, Math.round(ROW_H2 * 0.58 * 2) / 2 - 1.5));
-  const big = Math.max(1, window.innerHeight / 1080);   // 4K / large screens get proportionally bigger text
-  let FS = Math.max(12, Math.min(34 * big * Math.max(1, tvScale), Math.round(ROW_H2 * 0.84 * 2) / 2));   // data text ≈ 84% of the row height
-  // ONE font size for every row and column: each column is as wide as its longest text, so nothing is cut.
-  // Only when all columns together are wider than the screen does the whole board's font get a little smaller.
-  const sum = a => a.reduce((x, y) => x + y, 0);
-  // When it doesn't fit: first the yellow column headers get smaller (down to 65%), only then the row text.
-  let HFS = HDR_FS;
-  let need = needFor(FS, HFS);
-  for (let k = 0; k < 12 && sum(need) > boardW && HFS > Math.max(10, HDR_FS * 0.65); k++) {
-   HFS = Math.max(10, HDR_FS * 0.65, Math.floor(HFS * 0.94 * 2) / 2);
-   need = needFor(FS, HFS);
-  }
-  // Then a rare long note in MAKE / ORIGIN / GRADE / PACK (e.g. "Incoming subject to unsold") is cut with "…"
-  // (full text on hover) instead of making the whole board small. PRODUCT is never cut.
-  const capCols = arr => {
-   if (sum(arr) <= boardW) return arr;
-   const canCap = i => cols2[i].wrap && cols2[i].h !== 'PRODUCT';
-   const hdrW = cols2.map(d => Math.ceil(tw2(d.h, `900 ${HFS}px ${mono}`, 1) + PADX + 2));
-   const wt = d => (d.h === 'MAKE' ? 1.5 : 1);
-   const capped = c => arr.map((w, i) => (canCap(i) ? Math.min(w, Math.max(hdrW[i], c * wt(cols2[i]))) : w));
-   let lo = 0, hi = Math.max(...arr);
-   for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (sum(capped(mid)) > boardW) hi = mid; else lo = mid; }
-   return capped(Math.max(lo, FS * 5)).map(Math.floor);   // a capped column still keeps room for about 10 letters
-  };
-  need = capCols(need);
-  // Only if it still doesn't fit (very long product names) does the row text get smaller — all rows together
-  for (let k = 0; k < 20 && sum(need) > boardW && FS > 12; k++) {
-   FS = Math.max(12, Math.floor(FS * 0.96 * 2) / 2);
-   need = capCols(needFor(FS, HFS));
-  }
-  // spare width is spread over the columns — the PRODUCT column gets the biggest share
-  const spare = Math.max(0, boardW - sum(need));
-  const share = { PRODUCT: 6, MAKE: 1.5, 'SR NO.': 0.3 };
-  const shareOf = d => share[d.h] ?? 1;
-  const shareSum = cols2.reduce((a, d) => a + shareOf(d), 0) || 1;
-  const COLW = cols2.map((d, i) => Math.floor(need[i] + spare * shareOf(d) / shareSum));
-  const COLS = COLW.map(w => `${w}px`).join(' ');
+   need = capCols(need);
+   // Only if it still doesn't fit (very long product names) does the row text get smaller — all rows together
+   for (let k = 0; k < 20 && sum(need) > boardW && FS > 12; k++) {
+    FS = Math.max(12, Math.floor(FS * 0.96 * 2) / 2);
+    need = capCols(needFor(FS, HFS));
+   }
+   // spare width is spread over the columns — the PRODUCT column gets the biggest share
+   const spare = Math.max(0, boardW - sum(need));
+   const share = { PRODUCT: 6, MAKE: 1.5, 'SR NO.': 0.3 };
+   const shareOf = d => share[d.h] ?? 1;
+   const shareSum = cols2.reduce((a, d) => a + shareOf(d), 0) || 1;
+   const COLW = cols2.map((d, i) => Math.floor(need[i] + spare * shareOf(d) / shareSum));
+   const COLS = COLW.map(w => `${w}px`).join(' ');
+   return { key: b2key, FS, HFS, COLW, COLS };
+  })());
   const cellFs = () => undefined;   // no per-cell smaller text any more — every cell uses the same font size
   const cell = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: twoCols ? '0 5px' : '0 8px' };   // must stay below PADX/2 so measured widths are never cut
   // long text (product / make / coo / grade / pack) may wrap to 2 lines in 2-column mode
@@ -758,7 +793,7 @@ export default function AdminPricing() {
   // Fixed grid: 4 columns × 3 rows of equal-size cards (12 per page).
   // Each card shows only the columns it has data for, sized to its own content.
   const GRID_COLS = 4, GRID_ROWS = 3;
-  const mctx = document.createElement('canvas').getContext('2d');
+  const mctx = measureCtx();
   const tw = (t, font, ls = 0) => { mctx.font = font; const str = String(t ?? ''); return Math.ceil(mctx.measureText(str).width + ls * str.length); };
   const F_HDR = "800 9.5px 'Segoe UI', sans-serif";
   const F_SMALLP = "400 13px 'Segoe UI', sans-serif", F_BIGP = "400 18px 'Segoe UI', sans-serif";
@@ -815,6 +850,10 @@ export default function AdminPricing() {
   };
 
   // Split each product into equal-size cards; a product with more rows continues: "(1/2)", "(2/2)"
+  // (worked out only when the prices or the screen size change — measuring text is the slow part)
+  const b1key = [latestItems, window.innerWidth, window.innerHeight];
+  const b1c = boardCache.current.b1;
+  const chunks = (b1c && b1c.key.every((v, i) => v === b1key[i])) ? b1c.chunks : (() => {
   const chunks = [];
   allGroups.forEach(([group, gItems]) => {
    const L = layoutFor(gItems);
@@ -828,6 +867,9 @@ export default function AdminPricing() {
    if (cur.length) parts.push(cur);
    parts.forEach((items, i) => chunks.push({ key: `${group}#${i}`, group, items, total: gItems.length, part: parts.length > 1 ? `${i + 1}/${parts.length}` : '', L }));
   });
+  boardCache.current.b1 = { key: b1key, chunks };
+  return chunks;
+  })();
   const perPage1 = GRID_COLS * GRID_ROWS;
   const pages = [];
   for (let i = 0; i < chunks.length; i += perPage1) pages.push(chunks.slice(i, i + perPage1));

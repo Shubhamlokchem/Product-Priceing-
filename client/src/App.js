@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import api from './api/axios';
 import { SSO_PASS, OPEN_BOARD } from './utils/sso';
 import { useAuth } from './context/AuthContext';
-import LoginPage from './pages/LoginPage';
-import AdminDashboard from './pages/AdminDashboard';
-import UserDashboard from './pages/UserDashboard';
+// Each screen is loaded only when it is opened, so the first load (e.g. the board from the CRM) is small and fast
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const UserDashboard = lazy(() => import('./pages/UserDashboard'));
 
 // Standard auth guard
 const PrivateRoute = ({ children, adminOnly = false }) => {
@@ -40,12 +41,14 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
       <Routes>
         <Route path="/login" element={user ? <Navigate to={home} /> : <LoginPage />} />
         <Route path="/admin/*" element={<PrivateRoute adminOnly><AdminDashboard /></PrivateRoute>} />
         <Route path="/dashboard/*" element={<PrivateRoute><UserDashboard /></PrivateRoute>} />
         <Route path="*" element={<Navigate to={home} replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

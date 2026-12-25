@@ -13,6 +13,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Zip JSON answers (product lists etc. shrink to about a tenth) — no extra package needed
+const zlib = require('zlib');
+app.use((req, res, next) => {
+  const json = res.json.bind(res);
+  res.json = (obj) => {
+    const body = JSON.stringify(obj);
+    if (body.length < 1400 || !/\bgzip\b/.test(req.headers['accept-encoding'] || '') || res.get('Content-Encoding')) return json(obj);
+    res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+    return res.send(zlib.gzipSync(body));
+  };
+  next();
+});
+
 app.use('/api/auth',     authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/prices',   priceRoutes);

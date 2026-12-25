@@ -1,11 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import AdminPricing from './admin/AdminPricing';
-import AdminProducts from './admin/AdminProducts';
-import AdminHistory from './admin/AdminHistory';
-import AdminQueries from './admin/AdminQueries';
-import PriceCompare from './PriceCompare';
+// Pages other than the Dashboard load only when opened
+const AdminProducts = lazy(() => import('./admin/AdminProducts'));
+const AdminHistory = lazy(() => import('./admin/AdminHistory'));
+const AdminQueries = lazy(() => import('./admin/AdminQueries'));
+const PriceCompare = lazy(() => import('./PriceCompare'));
 import { useAuth } from '../context/AuthContext';
 import { pagesOf } from '../utils/pages';
 import api from '../api/axios';
@@ -49,6 +50,7 @@ export default function UserDashboard() {
    No pages have been given to your account yet. Please contact the admin.
   </div>
  ) : (
+ <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
  <Routes>
  {pages.map(p => p.path === null
   ? <Route key={p.key} index element={p.el} />
@@ -56,6 +58,7 @@ export default function UserDashboard() {
  {!allowed.includes('dashboard') && <Route index element={<Navigate to={home.to} replace />} />}
  <Route path="*" element={<Navigate to={home.to} replace />} />
  </Routes>
+ </Suspense>
  )}
  </main>
  </div>

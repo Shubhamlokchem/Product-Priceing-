@@ -42,8 +42,9 @@ const buildPrevFinder = async (pre) => {
 // ── Fast board data ─────────────────────────────────────────────────────────────
 // The price board refreshes every few seconds on every screen. Instead of asking the
 // database once per product, load everything in 3 queries and work it out in memory.
-// The result is shared for a few seconds, and cleared as soon as any price or product changes.
-const BOARD_CACHE_MS = 5000;
+// The result is shared for up to a minute, and cleared straight away as soon as any price or product
+// changes (every save goes through this server), so screens still see a new price on their next refresh.
+const BOARD_CACHE_MS = 60000;
 let boardCache = null; // { at, promise }
 const clearBoardCache = () => { boardCache = null; };
 const loadBoard = () => {
@@ -60,20 +61,38 @@ const loadBoard = () => {
       if (!latestOf[k] || e.date > latestOf[k].date) latestOf[k] = e;
     });
     const prevOf = await buildPrevFinder({ allProducts, entries });
-    return { active, entries, latestOf, prevOf };
+    return { active, entries, latestOf, prevOf, out: {} };
   })();
   boardCache = { at: Date.now(), promise };
   promise.catch(() => { if (boardCache && boardCache.promise === promise) boardCache = null; });
   return promise;
 };
+// Board answers are built once per cache period (per role / date), stored ready-zipped, and sent with an
+// ETag: a screen whose data has not changed gets a tiny "304 Not Modified" instead of the whole list.
+const zlib = require('zlib');
+const crypto = require('crypto');
+const sendBoardJson = (req, res, board, key, build) => {
+  const k = key + '|' + (req.user?.role === 'admin' ? 'admin' : 'user');
+  let o = board.out[k];
+  if (!o) {
+    const body = Buffer.from(JSON.stringify(build()));
+    o = board.out[k] = { body, gz: zlib.gzipSync(body), etag: '"' + crypto.createHash('sha1').update(body).digest('base64').slice(0, 27) + '"' };
+  }
+  res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-cache', Vary: 'Accept-Encoding, Authorization', ETag: o.etag });
+  if (req.headers['if-none-match'] === o.etag) return res.status(304).end();
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.set('Content-Encoding', 'gzip'); return res.end(o.gz); }
+  return res.end(o.body);
+};
+
 // Any change (save price, bulk save, delete …) clears the shared board data
 router.use((req, res, next) => { if (req.method !== 'GET') clearBoardCache(); next(); });
 
 // Get latest prices for all products
 router.get('/latest', protect, async (req, res) => {
   try {
-    const { active: products, latestOf, prevOf } = await loadBoard();
-    const result = products.map((product) => {
+    const board = await loadBoard();
+    const { active: products, latestOf, prevOf } = board;
+    return sendBoardJson(req, res, board, 'latest', () => products.map((product) => {
       const latest = latestOf[String(product._id)] || null;
       const prev = prevOf(product._id, latest);
       return hideInternal(req, {
@@ -91,8 +110,7 @@ router.get('/latest', protect, async (req, res) => {
         paymentTerm: latest?.paymentTerm ?? '',
         updatedAt: latest?.updatedAt ?? null,
       });
-    });
-    res.json(result);
+    }));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -101,12 +119,15 @@ router.get('/latest', protect, async (req, res) => {
 // Get prices for a specific date (all users can access for date filter)
 router.get('/date/:date', protect, async (req, res) => {
   try {
-    const { active: products, entries: all, prevOf } = await loadBoard();
+    const board = await loadBoard();
+    const { active: products, entries: all, prevOf } = board;
+    const day = String(req.params.date).slice(0, 10);
+    return sendBoardJson(req, res, board, 'date:' + day, () => {
     // For dates where some products have no entry, fill with nulls
     const entryMap = {};
-    all.forEach(e => { if (e.date === req.params.date) entryMap[String(e.product)] = e; });
+    all.forEach(e => { if (e.date === day) entryMap[String(e.product)] = e; });
 
-    const result = products.map(product => {
+    return products.map(product => {
       const entry = entryMap[product._id.toString()];
       const prev = prevOf(product._id, entry);
       return hideInternal(req, {
@@ -118,15 +139,14 @@ router.get('/date/:date', protect, async (req, res) => {
         target:    entry?.target    ?? null,
         targetMax: entry?.targetMax ?? null,
         currency:  entry?.currency  ?? 'INR',
-        date:      entry ? req.params.date : null,
+        date:      entry ? day : null,
         notes:     entry?.notes     ?? '',
         ex:        entry?.ex        ?? '',
         paymentTerm: entry?.paymentTerm ?? '',
         updatedAt: entry?.updatedAt ?? null,
       });
     });
-
-    res.json(result);
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
