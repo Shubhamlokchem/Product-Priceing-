@@ -2,21 +2,21 @@
 
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: #eef4fb;
-  color: #1a2540;
+  background: #FAF8F5;
+  color: #292524;
 }
 
 :root {
-  --primary: #1a3a6b;
-  --primary-light: #2558a8;
-  --accent: #e8a020;
-  --accent-hover: #d4911a;
+  --primary: #1C1C1E;
+  --primary-light: #B45309;
+  --accent: #D97706;
+  --accent-hover: #B45309;
   --danger: #e53e3e;
   --success: #38a169;
-  --bg: #eef4fb;
+  --bg: #FAF8F5;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --text-muted: #718096;
+  --border: #E7E5E4;
+  --text-muted: #78716C;
   --sidebar-width: 240px;
 }
 
@@ -25,7 +25,7 @@ input, select, textarea { outline: none; font-family: inherit; }
 a { text-decoration: none; color: inherit; }
 
 /* Target range box: the automatic range shows as a clearly visible hint until the admin types their own */
-.price-input.target-input::placeholder, .target-input::placeholder { color: #7c3aed; opacity: 0.8; }
+.price-input.target-input::placeholder, .target-input::placeholder { color: #B45309; opacity: 0.8; }
 
 /* Manage Products table: centred like the price boards */
 .mp-table th, .mp-table td { text-align: center; }

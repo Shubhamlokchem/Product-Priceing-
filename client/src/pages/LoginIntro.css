@@ -9,8 +9,8 @@
   padding: 20px;
   background:
     radial-gradient(ellipse at 20% 15%, rgba(255,255,255,0.10), transparent 45%),
-    radial-gradient(ellipse at 85% 90%, rgba(134,239,172,0.18), transparent 50%),
-    linear-gradient(150deg, #1d58a8 0%, #1a6db5 40%, #11808a 75%, #0e8a6c 100%);
+    radial-gradient(ellipse at 85% 90%, rgba(245,158,11,0.18), transparent 50%),
+    linear-gradient(150deg, #B45309 0%, #262626 40%, #262626 75%, #141414 100%);
 }
 /* faint hexagon (benzene) pattern */
 .lg-hexgrid { position: absolute; inset: 0; opacity: 0.07; pointer-events: none; }
@@ -90,7 +90,7 @@
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border: 1.5px solid rgba(255,255,255,0.45);
-  box-shadow: 0 30px 70px rgba(2,20,45,0.45), inset 0 0 50px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: 0 30px 70px rgba(0,0,0,0.45), inset 0 0 50px rgba(255,255,255,0.10), inset 0 1px 0 rgba(255,255,255,0.5);
   opacity: 0;
   transform-origin: 50% 100%;
   animation: lg-card-in .75s cubic-bezier(.2,.9,.3,1.15) 2.85s forwards;
@@ -120,24 +120,24 @@
 }
 .lg-field input::placeholder { color: rgba(255,255,255,0.8); font-weight: 500; }
 .lg-field input:focus { border-color: #fff; background: rgba(255,255,255,0.22); box-shadow: 0 0 0 4px rgba(255,255,255,0.12), 0 8px 20px rgba(0,0,0,0.22); }
-.lg-field input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 40px rgba(30,90,150,0.85) inset; caret-color: #fff; }
+.lg-field input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: 0 0 0 40px rgba(28,28,30,0.85) inset; caret-color: #fff; }
 .lg-field .lg-ico { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #fff; display: flex; background: none; border: none; padding: 2px; cursor: pointer; }
 
 .lg-btn {
   display: block; margin: 4px auto 0; width: 62%;
   padding: 10px; border-radius: 999px;
   border: 1.5px solid rgba(255,255,255,0.5);
-  background: linear-gradient(135deg, rgba(10,30,60,0.75), rgba(10,60,80,0.65));
+  background: linear-gradient(135deg, rgba(28,28,30,0.75), rgba(120,53,15,0.65));
   color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 3px; cursor: pointer; outline: none;
   box-shadow: 0 10px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
   transition: transform .15s, box-shadow .2s, background .2s;
 }
-.lg-btn:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(135deg, rgba(10,30,60,0.9), rgba(14,138,108,0.75)); box-shadow: 0 14px 30px rgba(0,0,0,0.35); }
+.lg-btn:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(135deg, rgba(28,28,30,0.9), rgba(217,119,6,0.75)); box-shadow: 0 14px 30px rgba(0,0,0,0.35); }
 .lg-btn:disabled { opacity: .7; cursor: wait; }
 
 .lg-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 11.5px; font-weight: 600; }
 .lg-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.lg-row input[type=checkbox] { accent-color: #10b981; width: 13px; height: 13px; cursor: pointer; }
+.lg-row input[type=checkbox] { accent-color: #16A34A; width: 13px; height: 13px; cursor: pointer; }
 .lg-row button { background: none; border: none; color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 0; outline: none; }
 .lg-row button:hover { text-decoration: underline; }
 .lg-msg { margin: 0 0 10px; padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; text-align: center; }

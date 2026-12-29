@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, Navigate } from 'react-router-dom';
 
-const LOADING = <div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>;
+const LOADING = <div style={{ padding: 40, textAlign: 'center', color: '#78716C', fontFamily: 'sans-serif' }}>Loading…</div>;
 
 // Keeps every page you have opened alive in the background (hidden), so switching back is instant:
 // no reload, no spinner, and filters, search, open groups and scroll position are exactly as you left them.

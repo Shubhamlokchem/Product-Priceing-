@@ -2,7 +2,7 @@
 .sidebar {
   width: var(--sidebar-width);
   min-height: 100vh;
-  background: linear-gradient(170deg, #1a51a0 0%, #1765ab 45%, #0f7883 80%, #0c8064 100%);
+  background: #1C1C1E;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -11,7 +11,7 @@
   top: 0;
   left: 0;
   z-index: 100;
-  box-shadow: 4px 0 18px rgba(16,90,140,0.18);
+  box-shadow: 4px 0 18px rgba(0,0,0,0.18);
   overflow: hidden;
 }
 /* soft glow decoration */
@@ -20,7 +20,7 @@
   position: absolute;
   width: 260px; height: 260px;
   right: -120px; bottom: -90px;
-  background: radial-gradient(circle, rgba(134,239,172,0.35), transparent 70%);
+  background: radial-gradient(circle, rgba(245,158,11,0.10), transparent 70%);
   pointer-events: none;
 }
 
@@ -46,7 +46,7 @@
 }
 .sidebar-brand-logo img { width: 34px; height: auto; object-fit: contain; }
 .sidebar-brand-name { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.2px; line-height: 1.15; }
-.sidebar-brand-sub  { font-size: 10px; font-weight: 700; color: #bbf7d0; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.sidebar-brand-sub  { font-size: 10px; font-weight: 700; color: #FBBF24; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
 
 .sidebar-user-only {
   display: flex;
@@ -62,7 +62,7 @@
 .user-avatar {
   width: 38px;
   height: 38px;
-  background: linear-gradient(135deg, #34d399, #1b78c2);
+  background: linear-gradient(135deg, #F59E0B, #2A2A2A);
   color: #fff;
   overflow: hidden;
   border-radius: 50%;
@@ -86,7 +86,7 @@
 
 .user-role-badge {
   font-size: 9.5px;
-  background: linear-gradient(135deg, #22c55e, #10b981);
+  background: #D97706;
   color: #fff;
   border-radius: 99px;
   padding: 1px 9px;
@@ -136,8 +136,8 @@
 }
 
 .nav-link.active {
-  background: #fff;
-  color: #0f5f8f;
+  background: #F59E0B;
+  color: #1C1C1E;
   font-weight: 700;
   box-shadow: 0 4px 14px rgba(0,0,0,0.14);
 }
@@ -147,7 +147,7 @@
   left: -10px; top: 8px; bottom: 8px;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background: #4ade80;
+  background: #FBBF24;
 }
 
 .nav-icon {
@@ -159,7 +159,7 @@
   transition: all 0.15s;
 }
 .nav-link.active .nav-icon {
-  background: linear-gradient(135deg, #1b78c2, #10b981);
+  background: #1C1C1E;
   color: #fff;
 }
 
@@ -243,3 +243,11 @@
 /* Cleaner, more readable menu text */
 .nav-link { font-size: 13.5px; letter-spacing: 0.1px; white-space: nowrap; }
 .nav-section-label { color: rgba(255,255,255,0.95); }
+
+/* Charcoal & Amber theme: quieter menu text, clear amber active item */
+.nav-link { color: #E7E5E4; text-shadow: none; }
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-icon { background: rgba(255,255,255,0.08); }
+.sidebar-brand-name, .user-name, .user-name-full, .nav-section-label { text-shadow: none; }
+.nav-section-label { color: #A8A29E; }
+.sidebar-user-only { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }

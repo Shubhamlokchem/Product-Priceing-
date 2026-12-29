@@ -35,13 +35,13 @@ export default function App() {
         setSsoBusy(false);
       });
   }, []);
-  if (ssoBusy) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', fontFamily: 'sans-serif' }}>Signing in...</div>;
+  if (ssoBusy) return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#57534E', fontFamily: 'sans-serif' }}>Signing in...</div>;
 
   const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/login';
 
   return (
     <BrowserRouter>
-      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#64748b', fontFamily: 'sans-serif' }}>Loading…</div>}>
+      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#78716C', fontFamily: 'sans-serif' }}>Loading…</div>}>
       <Routes>
         <Route path="/login" element={user ? <Navigate to={home} /> : <LoginPage />} />
         <Route path="/admin/*" element={<PrivateRoute adminOnly><AdminDashboard /></PrivateRoute>} />

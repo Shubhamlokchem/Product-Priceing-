@@ -68,7 +68,7 @@ const Person = () => (
    {/* back arm */}
    <g className="lg-arm-back">
     <path d="M36 57 q-3 25 -1 49 h11 q2 -24 0 -49 z" fill="url(#lgSleeve)" />
-    <rect x="35" y="103" width="11.5" height="5" rx="2" fill="#f1f5f9" />
+    <rect x="35" y="103" width="11.5" height="5" rx="2" fill="#F5F5F4" />
     <ellipse cx="40.8" cy="112.5" rx="5.2" ry="5.8" fill="url(#lgSkin)" />
    </g>
    {/* legs (slim grey trousers + brown shoes) */}
@@ -84,7 +84,7 @@ const Person = () => (
    {/* neck, shirt, tie */}
    <path d="M55 42 h10 v10 h-10 z" fill="#efb893" />
    <path d="M48 50 L72 50 L69 94 L51 94 Z" fill="#f3f6fa" />
-   <path d="M53 49 L60 56 L55 60 Z M67 49 L60 56 L65 60 Z" fill="#e2e8f0" />
+   <path d="M53 49 L60 56 L55 60 Z M67 49 L60 56 L65 60 Z" fill="#E7E5E4" />
    <path d="M58 55 h4 l1.3 4 -1.8 28 -1.5 3 -1.5 -3 -1.8 -28 z" fill="#3a4250" />
    <path d="M58.2 55 h3.6 l.6 2 h-4.8 z" fill="#2b313c" />
    {/* blazer (open V, lapels, buttons, pockets) */}
@@ -118,7 +118,7 @@ const Person = () => (
    {/* front arm holding the briefcase */}
    <g className="lg-arm-front">
     <path d="M74 57 q3 25 1 49 h11 q-2 -24 0 -49 z" fill="url(#lgSleeve)" />
-    <rect x="74.2" y="103" width="11.5" height="5" rx="2" fill="#f8fafc" />
+    <rect x="74.2" y="103" width="11.5" height="5" rx="2" fill="#FAFAF9" />
     <ellipse cx="79.8" cy="112.5" rx="5.2" ry="5.8" fill="url(#lgSkin)" />
     <g className="lg-bag">
      <path d="M78 118 v-4 a3 3 0 0 1 3 -3 h8 a3 3 0 0 1 3 3 v4" stroke="#3f2a14" strokeWidth="2.5" fill="none" />

@@ -640,16 +640,16 @@ export default function AdminProducts() {
   {/* ── Sticky compact header row ── */}
   <div className="sticky-page-header">
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'nowrap' }}>
-   <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1a3a6b', flexShrink: 0 }}>Manage Products</h2>
+   <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1C1C1E', flexShrink: 0 }}>Manage Products</h2>
 
    {/* ── Unique product count + Select All ── */}
-   <label style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '5px 12px', background: selectedProducts.size > 0 ? '#f0f5ff' : '#f3f4f6', border: `1.5px solid ${selectedProducts.size > 0 ? '#c7d7fa' : '#e5e7eb'}`, borderRadius: 8, cursor: 'pointer', flexShrink: 0, userSelect: 'none' }}>
+   <label style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '5px 12px', background: selectedProducts.size > 0 ? '#FEF7EC' : '#F5F5F4', border: `1.5px solid ${selectedProducts.size > 0 ? '#F2D29B' : '#E7E5E4'}`, borderRadius: 8, cursor: 'pointer', flexShrink: 0, userSelect: 'none' }}>
     <input type="checkbox"
      checked={selectedGroupCount === groups.length && groups.length > 0}
      ref={el => { if (el) el.indeterminate = selectedGroupCount > 0 && selectedGroupCount < groups.length; }}
      onChange={e => setSelectedProducts(e.target.checked ? new Set(filtered.map(p => p._id)) : new Set())}
-     style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 15, height: 15 }} />
-    <span style={{ fontSize: 12, fontWeight: 600, color: selectedProducts.size > 0 ? '#1a3a6b' : '#6b7280', whiteSpace: 'nowrap' }}>
+     style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 15, height: 15 }} />
+    <span style={{ fontSize: 12, fontWeight: 600, color: selectedProducts.size > 0 ? '#1C1C1E' : '#78716C', whiteSpace: 'nowrap' }}>
      {selectedProducts.size > 0
       ? `${selectedGroupCount} / ${groups.length} selected`
       : `${groups.length} Products`}
@@ -664,7 +664,7 @@ export default function AdminProducts() {
 
    {/* Date */}
    <input type="date" value={date} onChange={e => setDate(e.target.value || today)} max={today}
-    style={{ padding: '6px 8px', border: `1.5px solid ${isPastDate ? '#f59e0b' : '#e5e7eb'}`, borderRadius: 7, fontSize: 12, flexShrink: 0, background: isPastDate ? '#fffbeb' : '#fff' }} />
+    style={{ padding: '6px 8px', border: `1.5px solid ${isPastDate ? '#f59e0b' : '#E7E5E4'}`, borderRadius: 7, fontSize: 12, flexShrink: 0, background: isPastDate ? '#fffbeb' : '#fff' }} />
    {isPastDate && (
     <>
      <button onClick={() => setShowAllOnDate(v => !v)}
@@ -673,7 +673,7 @@ export default function AdminProducts() {
       {showAllOnDate ? 'Only priced' : 'Show all products'}
      </button>
      <button onClick={() => setDate(today)}
-      style={{ padding: '6px 10px', border: '1.5px solid #c7d7fa', borderRadius: 7, fontSize: 11.5, background: '#fff', color: '#1a3a6b', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
+      style={{ padding: '6px 10px', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 11.5, background: '#fff', color: '#1C1C1E', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
       Today
      </button>
     </>
@@ -682,32 +682,32 @@ export default function AdminProducts() {
    {/* Product multi-select search */}
    <div style={{ position: 'relative', flexShrink: 0 }} ref={productDDRef}>
     <button onClick={() => { setShowProductDD(v => !v); setProductSearch(''); }}
-     style={{ padding: '6px 12px', border: `1.5px solid ${filterProducts.size ? '#1a3a6b' : '#e5e7eb'}`, borderRadius: 7, fontSize: 12, background: filterProducts.size ? '#f0f5ff' : '#fff', cursor: 'pointer', color: filterProducts.size ? '#1a3a6b' : '#9ca3af', fontWeight: filterProducts.size ? 600 : 400, whiteSpace: 'nowrap', minWidth: 140 }}>
+     style={{ padding: '6px 12px', border: `1.5px solid ${filterProducts.size ? '#1C1C1E' : '#E7E5E4'}`, borderRadius: 7, fontSize: 12, background: filterProducts.size ? '#FEF7EC' : '#fff', cursor: 'pointer', color: filterProducts.size ? '#1C1C1E' : '#A8A29E', fontWeight: filterProducts.size ? 600 : 400, whiteSpace: 'nowrap', minWidth: 140 }}>
      {filterProducts.size === 0 ? `🔍 All Products (${groups.length})` : `✓ ${filterProducts.size} selected`} ▾
     </button>
     {showProductDD && (
-     <div style={{ position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 300, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 10, boxShadow: '0 8px 28px rgba(0,0,0,0.13)', width: 300 }}>
+     <div style={{ position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 300, background: '#fff', border: '1.5px solid #E7E5E4', borderRadius: 10, boxShadow: '0 8px 28px rgba(0,0,0,0.13)', width: 300 }}>
       {/* Search input */}
-      <div style={{ padding: '8px 10px', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ padding: '8px 10px', borderBottom: '1px solid #F5F5F4', display: 'flex', alignItems: 'center', gap: 6 }}>
        <input autoFocus value={productSearch} onChange={e => setProductSearch(e.target.value)}
         placeholder="Search products…"
-        style={{ flex: 1, padding: '5px 9px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, outline: 'none' }} />
+        style={{ flex: 1, padding: '5px 9px', border: '1.5px solid #E7E5E4', borderRadius: 6, fontSize: 12, outline: 'none' }} />
        {filterProducts.size > 0 && (
         <button onClick={() => setFilterProducts(new Set())}
          style={{ fontSize: 11, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>Clear all</button>
        )}
       </div>
       {/* Select all */}
-      <div style={{ padding: '6px 12px', borderBottom: '1px solid #f3f4f6', display: 'flex', alignItems: 'center', gap: 8 }}>
-       <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#374151', cursor: 'pointer', fontWeight: 600 }}>
+      <div style={{ padding: '6px 12px', borderBottom: '1px solid #F5F5F4', display: 'flex', alignItems: 'center', gap: 8 }}>
+       <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#44403C', cursor: 'pointer', fontWeight: 600 }}>
         <input type="checkbox"
          checked={filterProducts.size === groups.length && groups.length > 0}
          ref={el => { if (el) el.indeterminate = filterProducts.size > 0 && filterProducts.size < groups.length; }}
          onChange={e => setFilterProducts(e.target.checked ? new Set(groups) : new Set())}
-         style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 14, height: 14 }} />
+         style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 14, height: 14 }} />
         Select all ({groups.length})
        </label>
-       {filterProducts.size > 0 && <span style={{ fontSize: 11, color: '#6b7280', marginLeft: 'auto' }}>{filterProducts.size} selected</span>}
+       {filterProducts.size > 0 && <span style={{ fontSize: 11, color: '#78716C', marginLeft: 'auto' }}>{filterProducts.size} selected</span>}
       </div>
       {/* Product list — unique group names only */}
       <div style={{ maxHeight: 320, overflowY: 'auto' }}>
@@ -716,13 +716,13 @@ export default function AdminProducts() {
         .map(g => {
          const checked = filterProducts.has(g);
          return (
-          <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', cursor: 'pointer', fontSize: 12, background: checked ? '#f0f5ff' : 'transparent', borderBottom: '1px solid #f9fafb' }}
-           onMouseEnter={e => { if (!checked) e.currentTarget.style.background = '#f8faff'; }}
-           onMouseLeave={e => { e.currentTarget.style.background = checked ? '#f0f5ff' : 'transparent'; }}>
+          <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', cursor: 'pointer', fontSize: 12, background: checked ? '#FEF7EC' : 'transparent', borderBottom: '1px solid #FAFAF9' }}
+           onMouseEnter={e => { if (!checked) e.currentTarget.style.background = '#FFFBF5'; }}
+           onMouseLeave={e => { e.currentTarget.style.background = checked ? '#FEF7EC' : 'transparent'; }}>
            <input type="checkbox" checked={checked}
             onChange={() => setFilterProducts(prev => { const n = new Set(prev); checked ? n.delete(g) : n.add(g); return n; })}
-            style={{ accentColor: '#1a3a6b', cursor: 'pointer', flexShrink: 0, width: 14, height: 14 }} />
-           <span style={{ color: checked ? '#1a3a6b' : '#1f2937', fontWeight: checked ? 700 : 500 }}>{g}</span>
+            style={{ accentColor: '#1C1C1E', cursor: 'pointer', flexShrink: 0, width: 14, height: 14 }} />
+           <span style={{ color: checked ? '#1C1C1E' : '#292524', fontWeight: checked ? 700 : 500 }}>{g}</span>
           </label>
          );
         })}
@@ -736,10 +736,10 @@ export default function AdminProducts() {
    <div style={{ position: 'relative', flexShrink: 0 }} ref={bulkDDRef}>
     <button onClick={() => { setShowBulkDD(v => !v); setBulkAction(null); setBulkValue(''); }}
      title="Actions"
-     style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', border: `1.5px solid ${showBulkDD ? '#1a3a6b' : '#e5e7eb'}`, borderRadius: 7, fontSize: 12, background: showBulkDD ? '#f0f5ff' : '#fff', cursor: 'pointer', color: showBulkDD ? '#1a3a6b' : '#6b7280', fontWeight: 600 }}>
+     style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', border: `1.5px solid ${showBulkDD ? '#1C1C1E' : '#E7E5E4'}`, borderRadius: 7, fontSize: 12, background: showBulkDD ? '#FEF7EC' : '#fff', cursor: 'pointer', color: showBulkDD ? '#1C1C1E' : '#78716C', fontWeight: 600 }}>
      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="18" x2="20" y2="18"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>
      Actions
-     {selectedProducts.size > 0 && <span style={{ background: '#1a3a6b', color: '#fff', fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 99 }}>{bulkTargets.length}</span>}
+     {selectedProducts.size > 0 && <span style={{ background: '#1C1C1E', color: '#fff', fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 99 }}>{bulkTargets.length}</span>}
     </button>
 
     {showBulkDD && (() => {
@@ -747,20 +747,20 @@ export default function AdminProducts() {
      const tile = (bg, fg, bd) => ({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '8px 4px', background: bg, color: fg, border: `1px solid ${bd}`, borderRadius: 9, fontSize: 10.5, fontWeight: 700, cursor: 'pointer', transition: 'transform .12s, box-shadow .12s' });
      const hover = { onMouseEnter: e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 3px 8px rgba(0,0,0,0.08)'; }, onMouseLeave: e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'none'; } };
      return (
-      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 400, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, boxShadow: '0 14px 36px rgba(15,40,80,0.16)', width: 236, padding: 8 }}>
+      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 400, background: '#fff', border: '1px solid #E7E5E4', borderRadius: 12, boxShadow: '0 14px 36px rgba(28,28,30,0.16)', width: 236, padding: 8 }}>
        {/* Add product */}
        <button onClick={() => { setShowAddForm(v => !v); setMsg(null); setShowBulkDD(false); }}
         style={{ width: '100%', padding: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: showAddForm ? '1px solid #fca5a5' : 'none', borderRadius: 9, fontSize: 12.5, fontWeight: 800, cursor: 'pointer',
-         background: showAddForm ? '#fef2f2' : 'linear-gradient(135deg,#1d58a8,#1a6db5 55%,#0e9f7a)', color: showAddForm ? '#dc2626' : '#fff', boxShadow: showAddForm ? 'none' : '0 3px 10px rgba(14,138,108,0.25)' }}>
+         background: showAddForm ? '#fef2f2' : 'linear-gradient(135deg,#B45309,#262626 55%,#D97706)', color: showAddForm ? '#dc2626' : '#fff', boxShadow: showAddForm ? 'none' : '0 3px 10px rgba(217,119,6,0.25)' }}>
         {showAddForm ? '✕ Cancel' : <><I d={<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>} /> Add Product</>}
        </button>
 
        {/* CSV tiles */}
        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 8 }}>
-        <button onClick={downloadSampleCSV} title="Download a sample CSV" style={tile('#faf5ff', '#7c3aed', '#e9d5ff')} {...hover}>
+        <button onClick={downloadSampleCSV} title="Download a sample CSV" style={tile('#FEF7EC', '#B45309', '#F2D29B')} {...hover}>
          <I d={<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></>} />Sample
         </button>
-        <button onClick={() => { importRef.current?.click(); setShowBulkDD(false); }} title="Import products / update prices from CSV" style={tile('#eff6ff', '#1d4ed8', '#bfdbfe')} {...hover}>
+        <button onClick={() => { importRef.current?.click(); setShowBulkDD(false); }} title="Import products / update prices from CSV" style={tile('#FEF7EC', '#B45309', '#F2D29B')} {...hover}>
          <I d={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>} />Import
         </button>
         <button onClick={() => { exportProducts(); setShowBulkDD(false); }} title="Export products with prices" style={tile('#ecfdf5', '#047857', '#a7f3d0')} {...hover}>
@@ -769,9 +769,9 @@ export default function AdminProducts() {
        </div>
 
        {/* Bulk actions */}
-       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '10px 2px 5px', fontSize: 9.5, fontWeight: 800, color: '#94a3b8', letterSpacing: 0.6, textTransform: 'uppercase' }}>
+       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '10px 2px 5px', fontSize: 9.5, fontWeight: 800, color: '#A8A29E', letterSpacing: 0.6, textTransform: 'uppercase' }}>
         <span>Bulk actions</span>
-        <span style={{ background: '#f1f5f9', color: '#475569', padding: '1px 7px', borderRadius: 99, textTransform: 'none', letterSpacing: 0 }}>
+        <span style={{ background: '#F5F5F4', color: '#57534E', padding: '1px 7px', borderRadius: 99, textTransform: 'none', letterSpacing: 0 }}>
          {selectedProducts.size > 0 ? `${bulkTargets.length} selected` : `all ${bulkTargets.length} shown`}
         </span>
        </div>
@@ -797,7 +797,7 @@ export default function AdminProducts() {
     return (
      <button onClick={() => setExpandedGroups(allOpen ? new Set() : new Set(keys))}
       title={allOpen ? 'Collapse all products' : 'Expand all products'}
-      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', border: `1.5px solid ${allOpen ? '#1a3a6b' : '#e5e7eb'}`, borderRadius: 7, fontSize: 12, background: allOpen ? '#f0f5ff' : '#fff', cursor: 'pointer', color: allOpen ? '#1a3a6b' : '#6b7280', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', border: `1.5px solid ${allOpen ? '#1C1C1E' : '#E7E5E4'}`, borderRadius: 7, fontSize: 12, background: allOpen ? '#FEF7EC' : '#fff', cursor: 'pointer', color: allOpen ? '#1C1C1E' : '#78716C', fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap' }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
        {allOpen
         ? <><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></>
@@ -820,15 +820,15 @@ export default function AdminProducts() {
      {/* Modal header */}
      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
       <div>
-       <div style={{ fontSize: 15, fontWeight: 700, color: '#1a3a6b' }}>Import Preview</div>
-       <div style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>
+       <div style={{ fontSize: 15, fontWeight: 700, color: '#1C1C1E' }}>Import Preview</div>
+       <div style={{ fontSize: 12, color: '#78716C', marginTop: 2 }}>
         <span style={{ color: '#16a34a', fontWeight: 600 }}>{importModal.unique.length} new</span>
-        {' · '}<span style={{ color: '#1d4ed8', fontWeight: 600 }}>{importModal.updates.length} to update</span>
-        {importModal.duplicates.length > 0 && <> · <span style={{ color: '#6b7280', fontWeight: 600 }}>{importModal.duplicates.length} unchanged (skipped)</span></>}
+        {' · '}<span style={{ color: '#B45309', fontWeight: 600 }}>{importModal.updates.length} to update</span>
+        {importModal.duplicates.length > 0 && <> · <span style={{ color: '#78716C', fontWeight: 600 }}>{importModal.duplicates.length} unchanged (skipped)</span></>}
         <span style={{ marginLeft: 6, color: '#b45309' }}>· prices saved for {date}</span>
        </div>
       </div>
-      <button onClick={() => setImportModal(null)} disabled={importModal.loading} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#9ca3af', lineHeight: 1 }}>✕</button>
+      <button onClick={() => setImportModal(null)} disabled={importModal.loading} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#A8A29E', lineHeight: 1 }}>✕</button>
      </div>
 
      {/* Scrollable list */}
@@ -851,8 +851,8 @@ export default function AdminProducts() {
 
       {/* File names matched to an existing product despite spaces / dots / commas / capitals */}
       {importModal.renamed?.length > 0 && (
-       <div style={{ marginBottom: 14, fontSize: 12, padding: '6px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, color: '#475569' }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Matched to existing products</div>
+       <div style={{ marginBottom: 14, fontSize: 12, padding: '6px 10px', background: '#FAFAF9', border: '1px solid #E7E5E4', borderRadius: 8, color: '#57534E' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#44403C', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>Matched to existing products</div>
         {importModal.renamed.slice(0, 30).map(([from, to]) => (
          <div key={from}>{from} → <b>{to}</b></div>
         ))}
@@ -868,7 +868,7 @@ export default function AdminProducts() {
         </div>
         {importModal.unique.map((r, i) => (
          <div key={i} style={{ fontSize: 12, padding: '5px 10px', background: '#f0fdf4', borderRadius: 6, marginBottom: 3, color: '#15803d', border: '1px solid #bbf7d0' }}>
-          <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 6px', borderRadius: 4, marginRight: 6, color: '#fff', background: r.isNewGroup ? '#16a34a' : '#0e7490' }}>{r.isNewGroup ? 'NEW PRODUCT' : 'NEW VARIANT'}</span>
+          <span style={{ fontSize: 9.5, fontWeight: 800, padding: '1px 6px', borderRadius: 4, marginRight: 6, color: '#fff', background: r.isNewGroup ? '#16a34a' : '#B45309' }}>{r.isNewGroup ? 'NEW PRODUCT' : 'NEW VARIANT'}</span>
           <strong>{r.group}{cleanStock(r.stock) ? ` (${cleanStock(r.stock)})` : ''}</strong>{r.make ? ` · ${r.make}` : ''}{r.coo ? ` (${r.coo})` : ''}{r.grade ? ` · ${r.grade}` : ''}{r.purity ? ` · ${r.purity}` : ''}{r.package ? ` · ${r.package}` : ''}{r.price != null ? ` · ₹${r.price}` : ''}
          </div>
         ))}
@@ -878,15 +878,15 @@ export default function AdminProducts() {
       {/* Updates to existing products */}
       {importModal.updates.length > 0 && (
        <div style={{ marginBottom: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#B45309', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
          ✎ Will be updated ({importModal.updates.length})
         </div>
         {importModal.updates.map((u, i) => (
-         <div key={i} style={{ fontSize: 12, padding: '5px 10px', background: '#eff6ff', borderRadius: 6, marginBottom: 3, color: '#1e3a8a', border: '1px solid #bfdbfe' }}>
+         <div key={i} style={{ fontSize: 12, padding: '5px 10px', background: '#FEF7EC', borderRadius: 6, marginBottom: 3, color: '#78350F', border: '1px solid #F2D29B' }}>
           <strong>{u.prod.group}</strong>{u.prod.make ? ` · ${u.prod.make}` : ''}{u.prod.coo ? ` (${u.prod.coo})` : ''}
           <span style={{ marginLeft: 6 }}>
            {u.changes.map((c, j) => (
-            <span key={j} style={{ marginRight: 8, whiteSpace: 'nowrap' }}><b>{c.f}:</b> <span style={{ color: '#94a3b8', textDecoration: 'line-through' }}>{String(c.from)}</span> → <b style={{ color: '#15803d' }}>{String(c.to)}</b></span>
+            <span key={j} style={{ marginRight: 8, whiteSpace: 'nowrap' }}><b>{c.f}:</b> <span style={{ color: '#A8A29E', textDecoration: 'line-through' }}>{String(c.from)}</span> → <b style={{ color: '#15803d' }}>{String(c.to)}</b></span>
            ))}
           </span>
          </div>
@@ -896,13 +896,13 @@ export default function AdminProducts() {
 
       {/* Unchanged */}
       {importModal.duplicates.length > 0 && (
-       <div style={{ fontSize: 12, color: '#6b7280', padding: '6px 10px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6 }}>
+       <div style={{ fontSize: 12, color: '#78716C', padding: '6px 10px', background: '#FAFAF9', border: '1px solid #E7E5E4', borderRadius: 6 }}>
         {importModal.duplicates.length} row{importModal.duplicates.length > 1 ? 's are' : ' is'} already up to date — skipped.
        </div>
       )}
 
       {importModal.unique.length === 0 && importModal.updates.length === 0 && importModal.duplicates.length === 0 && (
-       <div style={{ fontSize: 13, color: '#9ca3af', textAlign: 'center', padding: '24px 0' }}>No valid rows found in CSV.</div>
+       <div style={{ fontSize: 13, color: '#A8A29E', textAlign: 'center', padding: '24px 0' }}>No valid rows found in CSV.</div>
       )}
      </div>
 
@@ -911,11 +911,11 @@ export default function AdminProducts() {
       const pct = Math.round((importModal.done / importModal.total) * 100);
       return (
        <div style={{ marginTop: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: '#1a3a6b', marginBottom: 5 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: '#1C1C1E', marginBottom: 5 }}>
          <span>Importing… {importModal.done} / {importModal.total}</span>
          <span>{pct}%</span>
         </div>
-        <div style={{ height: 10, background: '#e5e7eb', borderRadius: 99, overflow: 'hidden' }}>
+        <div style={{ height: 10, background: '#E7E5E4', borderRadius: 99, overflow: 'hidden' }}>
          <div style={{ height: '100%', width: `${pct}%`, background: '#16a34a', borderRadius: 99, transition: 'width 0.2s' }} />
         </div>
        </div>
@@ -923,19 +923,19 @@ export default function AdminProducts() {
      })()}
 
      {/* Footer buttons */}
-     <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 14, borderTop: '1px solid #e5e7eb' }}>
+     <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 14, borderTop: '1px solid #E7E5E4' }}>
       {(() => {
        const n = importModal.unique.length + importModal.updates.length;
        const label = [importModal.unique.length ? `Add ${importModal.unique.length} new` : '', importModal.updates.length ? `Update ${importModal.updates.length}` : ''].filter(Boolean).join(' + ');
        return (
         <button onClick={submitImport} disabled={importModal.loading || !n}
-         style={{ flex: 1, padding: '9px', background: n ? '#16a34a' : '#e5e7eb', color: n ? '#fff' : '#9ca3af', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: n ? 'pointer' : 'default' }}>
+         style={{ flex: 1, padding: '9px', background: n ? '#16a34a' : '#E7E5E4', color: n ? '#fff' : '#A8A29E', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: n ? 'pointer' : 'default' }}>
          {importModal.loading ? `Importing… ${importModal.total ? Math.round((importModal.done / importModal.total) * 100) : 0}%` : (n ? label : 'Nothing to import')}
         </button>
        );
       })()}
       <button onClick={() => setImportModal(null)} disabled={importModal.loading}
-       style={{ padding: '9px 20px', background: '#f3f4f6', color: '#6b7280', border: 'none', borderRadius: 8, fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>
+       style={{ padding: '9px 20px', background: '#F5F5F4', color: '#78716C', border: 'none', borderRadius: 8, fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>
        Cancel
       </button>
      </div>
@@ -945,17 +945,17 @@ export default function AdminProducts() {
 
   {/* Add Product Form — compact inline card */}
   {showAddForm && (
-   <div style={{ marginBottom: 14, border: '1.5px solid #c7d7fa', borderRadius: 10, padding: '12px 16px', background: '#f8faff' }}>
+   <div style={{ marginBottom: 14, border: '1.5px solid #F2D29B', borderRadius: 10, padding: '12px 16px', background: '#FFFBF5' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-     <div style={{ fontSize: 12, fontWeight: 700, color: '#1a3a6b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>New Product</div>
-     <span style={{ fontSize: 11, color: '#9ca3af' }}>Type a new product below, or add many at once with Bulk Import</span>
+     <div style={{ fontSize: 12, fontWeight: 700, color: '#1C1C1E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>New Product</div>
+     <span style={{ fontSize: 11, color: '#A8A29E' }}>Type a new product below, or add many at once with Bulk Import</span>
      <div style={{ flex: 1 }} />
      <button type="button" onClick={downloadSampleCSV}
-      style={{ padding: '5px 10px', background: '#faf5ff', color: '#7c3aed', border: '1.5px solid #ddd6fe', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+      style={{ padding: '5px 10px', background: '#FEF7EC', color: '#B45309', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
       ⬇ Sample CSV
      </button>
      <button type="button" onClick={() => importRef.current?.click()}
-      style={{ padding: '5px 12px', background: '#0369a1', color: '#fff', border: 'none', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+      style={{ padding: '5px 12px', background: '#B45309', color: '#fff', border: 'none', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
       ↑ Bulk Import CSV
      </button>
     </div>
@@ -963,18 +963,18 @@ export default function AdminProducts() {
      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
       {/* Product name — always typed (new product) */}
       <input value={addForm.group} onChange={e => setAddForm(f => ({ ...f, group: e.target.value }))} placeholder="Product name *" required
-       style={{ padding: '6px 9px', border: '1.5px solid #1a6db5', borderRadius: 7, fontSize: 12, width: 190, fontWeight: 600 }} />
+       style={{ padding: '6px 9px', border: '1.5px solid #262626', borderRadius: 7, fontSize: 12, width: 190, fontWeight: 600 }} />
       {[['make','Make'],['coo','Origin'],['grade','Grade'],['purity','Purity'],['itemPackage','Pkg']].map(([field, label]) => (
        <input key={field} value={addForm[field]} onChange={e => setAddForm(f => ({ ...f, [field]: e.target.value }))}
-        placeholder={label} style={{ padding: '6px 9px', border: '1.5px solid #c7d7fa', borderRadius: 7, fontSize: 12, width: 80 }} />
+        placeholder={label} style={{ padding: '6px 9px', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 12, width: 80 }} />
       ))}
       <select value={addForm.unit} onChange={e => setAddForm(f => ({ ...f, unit: e.target.value }))} required
-       style={{ padding: '6px 9px', border: '1.5px solid #c7d7fa', borderRadius: 7, fontSize: 12, width: 75 }}>
+       style={{ padding: '6px 9px', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 12, width: 75 }}>
        {UNITS.map(u => <option key={u} value={u}>{u}</option>)}
       </select>
       {/* EX (delivery location) */}
       <select value={addForm.ex} onChange={e => setAddForm(f => ({ ...f, ex: e.target.value }))} title="EX (delivery location)"
-       style={{ padding: '6px 9px', border: '1.5px solid #c7d7fa', borderRadius: 7, fontSize: 12, width: 105, color: addForm.ex ? '#1a3a6b' : '#9ca3af', background: '#fff' }}>
+       style={{ padding: '6px 9px', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 12, width: 105, color: addForm.ex ? '#1C1C1E' : '#A8A29E', background: '#fff' }}>
        <option value="">EX…</option>
        {EX_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
       </select>
@@ -984,12 +984,12 @@ export default function AdminProducts() {
        style={{ padding: '6px 9px', border: '1.5px solid #f59e0b', borderRadius: 7, fontSize: 12, width: 90, background: '#fffbeb' }} />
       <input value={addForm.target} onChange={e => setAddForm(f => ({ ...f, target: e.target.value }))}
        placeholder={defaultTarget(addForm.price) ? `Target ${defaultTarget(addForm.price)}` : 'Target ₹'} type="text" className="target-input" title="Target range. Leave empty for automatic: market +2% to +5%"
-       style={{ padding: '6px 9px', border: '1.5px solid #c4b5fd', borderRadius: 7, fontSize: 12, width: 110 }} />
+       style={{ padding: '6px 9px', border: '1.5px solid #FCD34D', borderRadius: 7, fontSize: 12, width: 110 }} />
       {/* Notes (optional) */}
       <input value={addForm.notes} onChange={e => setAddForm(f => ({ ...f, notes: e.target.value }))}
        placeholder="Note"
-       style={{ padding: '6px 9px', border: '1.5px solid #c7d7fa', borderRadius: 7, fontSize: 12, width: 110 }} />
-      <button type="submit" style={{ padding: '6px 16px', background: '#1a3a6b', color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Add</button>
+       style={{ padding: '6px 9px', border: '1.5px solid #F2D29B', borderRadius: 7, fontSize: 12, width: 110 }} />
+      <button type="submit" style={{ padding: '6px 16px', background: '#1C1C1E', color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>Add</button>
      </div>
     </form>
    </div>
@@ -1023,12 +1023,12 @@ export default function AdminProducts() {
   const pv = p => { const v = priceMap[p._id]?.price; return v !== '' && v !== undefined && v !== null; };
   const nToday = items.filter(p => pv(p) && !priceMap[p._id]?.isLatest).length;
   const nAny = items.filter(pv).length;
-  const accent = nToday > 0 ? '#16a34a' : nAny > 0 ? '#e8a020' : '#cbd5e1';
+  const accent = nToday > 0 ? '#16a34a' : nAny > 0 ? '#D97706' : '#D6D3D1';
   return (
-  <div key={group} style={{ marginBottom: 5, border: `1px solid ${isOpen ? '#c7d7fa' : '#e8ecf3'}`, borderLeft: `4px solid ${accent}`, borderRadius: 9, overflow: 'hidden', background: '#fff', boxShadow: isOpen ? '0 3px 12px rgba(26,58,107,0.08)' : 'none' }}>
+  <div key={group} style={{ marginBottom: 5, border: `1px solid ${isOpen ? '#F2D29B' : '#E7E5E4'}`, borderLeft: `4px solid ${accent}`, borderRadius: 9, overflow: 'hidden', background: '#fff', boxShadow: isOpen ? '0 3px 12px rgba(28,28,30,0.08)' : 'none' }}>
    {/* Group header */}
-   <div className="group-head" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', cursor: 'pointer', background: isOpen ? '#f3f7ff' : '#fff', borderBottom: isOpen ? '1px solid #e5e7eb' : 'none', transition: 'background 0.15s' }}
-    onMouseEnter={e => { if (!isOpen) e.currentTarget.style.background = '#f8faff'; }}
+   <div className="group-head" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', cursor: 'pointer', background: isOpen ? '#FEF7EC' : '#fff', borderBottom: isOpen ? '1px solid #E7E5E4' : 'none', transition: 'background 0.15s' }}
+    onMouseEnter={e => { if (!isOpen) e.currentTarget.style.background = '#FFFBF5'; }}
     onMouseLeave={e => { if (!isOpen) e.currentTarget.style.background = '#fff'; }}>
     {/* Group checkbox — selects all products in this group */}
     <input type="checkbox"
@@ -1043,16 +1043,16 @@ export default function AdminProducts() {
       });
      }}
      onClick={e => e.stopPropagation()}
-     style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 15, height: 15, flexShrink: 0 }} />
+     style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 15, height: 15, flexShrink: 0 }} />
     <div onClick={() => toggleExpand(group)} style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1a3a6b" strokeWidth="2.5" strokeLinecap="round" style={{ transition: 'transform 0.2s', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" strokeWidth="2.5" strokeLinecap="round" style={{ transition: 'transform 0.2s', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>
      <polyline points="9 18 15 12 9 6"/>
     </svg>
-    <span style={{ fontWeight: 700, color: '#1a3a6b', fontSize: 13 }}>{group}</span>
+    <span style={{ fontWeight: 700, color: '#1C1C1E', fontSize: 13 }}>{group}</span>
     <button type="button" className="group-rename" title="Rename this group (fix spelling)" onClick={e => { e.stopPropagation(); renameGroup(group); }}
-     style={{ display: 'flex', alignItems: 'center', padding: '2px 5px', border: '1px solid transparent', borderRadius: 5, background: 'transparent', color: '#94a3b8', cursor: 'pointer' }}
-     onMouseEnter={e => { e.currentTarget.style.color = '#1a3a6b'; e.currentTarget.style.borderColor = '#c7d7fa'; }}
-     onMouseLeave={e => { e.currentTarget.style.color = '#94a3b8'; e.currentTarget.style.borderColor = 'transparent'; }}>
+     style={{ display: 'flex', alignItems: 'center', padding: '2px 5px', border: '1px solid transparent', borderRadius: 5, background: 'transparent', color: '#A8A29E', cursor: 'pointer' }}
+     onMouseEnter={e => { e.currentTarget.style.color = '#1C1C1E'; e.currentTarget.style.borderColor = '#F2D29B'; }}
+     onMouseLeave={e => { e.currentTarget.style.color = '#A8A29E'; e.currentTarget.style.borderColor = 'transparent'; }}>
      <IconEdit />
     </button>
     <div style={{ flex: 1 }} />
@@ -1066,7 +1066,7 @@ export default function AdminProducts() {
  <tr>
  <th style={{ width: 32, padding: '8px 6px' }} />
  <th>Make</th><th>Origin</th><th>EX</th><th style={{ whiteSpace: 'nowrap' }}>Payment Term</th><th>Grade</th><th>Purity</th><th style={{ whiteSpace: 'nowrap' }}>Pkg</th><th>Unit</th>
- <th style={{ color: '#e8a020', whiteSpace: 'nowrap' }}>Market (₹) *</th><th style={{ color: '#7c3aed', whiteSpace: 'nowrap' }}>Target (₹)</th><th>Notes</th><th style={{ whiteSpace: 'nowrap' }}>Last Update</th><th style={{ width: 120 }}>Actions</th>
+ <th style={{ color: '#D97706', whiteSpace: 'nowrap' }}>Market (₹) *</th><th style={{ color: '#B45309', whiteSpace: 'nowrap' }}>Target (₹)</th><th>Notes</th><th style={{ whiteSpace: 'nowrap' }}>Last Update</th><th style={{ width: 120 }}>Actions</th>
  </tr>
  </thead>
  <tbody>
@@ -1077,7 +1077,7 @@ export default function AdminProducts() {
  <td>
  <select value={priceMap[p._id]?.ex ?? ''}
   onChange={e => handlePrice(p._id, 'ex', e.target.value)}
-  style={{ padding: '4px 6px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, minWidth: 90, background: priceMap[p._id]?.ex ? '#f0f5ff' : '#fff', color: priceMap[p._id]?.ex ? '#1a3a6b' : '#9ca3af' }}>
+  style={{ padding: '4px 6px', border: '1.5px solid #E7E5E4', borderRadius: 6, fontSize: 12, minWidth: 90, background: priceMap[p._id]?.ex ? '#FEF7EC' : '#fff', color: priceMap[p._id]?.ex ? '#1C1C1E' : '#A8A29E' }}>
   <option value="">EX…</option>
   {EX_LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
  </select>
@@ -1088,7 +1088,7 @@ export default function AdminProducts() {
  <td>
  <select value={priceMap[p._id]?.paymentTerm ?? ''}
   onChange={e => handlePrice(p._id, 'paymentTerm', e.target.value)}
-  style={{ padding: '4px 6px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, minWidth: 96, background: priceMap[p._id]?.paymentTerm ? '#f0fdf4' : '#fff', color: priceMap[p._id]?.paymentTerm ? '#166534' : '#9ca3af' }}>
+  style={{ padding: '4px 6px', border: '1.5px solid #E7E5E4', borderRadius: 6, fontSize: 12, minWidth: 96, background: priceMap[p._id]?.paymentTerm ? '#f0fdf4' : '#fff', color: priceMap[p._id]?.paymentTerm ? '#166534' : '#A8A29E' }}>
   <option value="">Payment…</option>
   {PAYMENT_TERMS.map(t => <option key={t} value={t}>{t}</option>)}
  </select>
@@ -1096,32 +1096,32 @@ export default function AdminProducts() {
  );
  const ev = editMap[p._id] || {};
  return (
- <tr key={p._id} style={{ background: isEditing ? '#fffbeb' : selectedProducts.has(p._id) ? '#f0f5ff' : undefined }}>
+ <tr key={p._id} style={{ background: isEditing ? '#fffbeb' : selectedProducts.has(p._id) ? '#FEF7EC' : undefined }}>
  {/* Row checkbox */}
  <td style={{ textAlign: 'center', padding: '0 6px' }}>
   <input type="checkbox"
    checked={selectedProducts.has(p._id)}
    onChange={() => setSelectedProducts(prev => { const n = new Set(prev); n.has(p._id) ? n.delete(p._id) : n.add(p._id); return n; })}
-   style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 14, height: 14 }} />
+   style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 14, height: 14 }} />
  </td>
  {/* Editable product fields */}
  {isEditing ? (
  <>
  <td><input value={ev.make ?? p.make} onChange={e => handleEdit(p._id, 'make', e.target.value)}
- style={{ width: 90, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
+ style={{ width: 90, padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }} /></td>
  <td><input value={ev.coo ?? p.coo} onChange={e => handleEdit(p._id, 'coo', e.target.value)}
- style={{ width: 70, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
+ style={{ width: 70, padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }} /></td>
  {exCell}
  {payCell}
  <td><input value={ev.grade ?? p.grade} onChange={e => handleEdit(p._id, 'grade', e.target.value)}
- style={{ width: 60, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
+ style={{ width: 60, padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }} /></td>
  <td><input value={ev.purity ?? p.purity} onChange={e => handleEdit(p._id, 'purity', e.target.value)}
- style={{ width: 70, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
+ style={{ width: 70, padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }} /></td>
  <td><input value={ev.itemPackage ?? p.itemPackage} onChange={e => handleEdit(p._id, 'itemPackage', e.target.value)}
- style={{ width: 70, padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }} /></td>
+ style={{ width: 70, padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }} /></td>
  <td>
  <select value={ev.unit ?? p.unit} onChange={e => handleEdit(p._id, 'unit', e.target.value)}
- style={{ padding: '4px 6px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 12 }}>
+ style={{ padding: '4px 6px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 12 }}>
  {UNITS.map(u => <option key={u}>{u}</option>)}
  </select>
  </td>
@@ -1146,7 +1146,7 @@ export default function AdminProducts() {
     setProducts(prev => prev.map(x => x._id === p._id ? { ...x, unit: p.unit } : x));
     setMsg({ type: 'error', text: 'Unit update failed' });
    }
-  }} style={{ padding: '3px 6px', border: '1.5px solid #e5e7eb', borderRadius: 6, fontSize: 12, background: '#fff', cursor: 'pointer' }}>
+  }} style={{ padding: '3px 6px', border: '1.5px solid #E7E5E4', borderRadius: 6, fontSize: 12, background: '#fff', cursor: 'pointer' }}>
    {UNITS.map(u => <option key={u} value={u}>{u}</option>)}
   </select>
  </td>
@@ -1167,7 +1167,7 @@ export default function AdminProducts() {
   placeholder={defaultTarget(priceMap[p._id]?.price) || '—'}
   value={priceMap[p._id]?.target ?? ''}
   title={priceMap[p._id]?.target ? 'Target range (edited). Clear the box to go back to the automatic range.' : 'Automatic target range: market +2% to +5%. Type to change, e.g. 12 - 15'}
-  style={{ minWidth: 124, borderColor: '#c4b5fd', background: priceMap[p._id]?.isLatest && priceMap[p._id]?.target !== '' ? '#fffbeb' : undefined }}
+  style={{ minWidth: 124, borderColor: '#FCD34D', background: priceMap[p._id]?.isLatest && priceMap[p._id]?.target !== '' ? '#fffbeb' : undefined }}
   onFocus={e => { if (!priceMap[p._id]?.target && defaultTarget(priceMap[p._id]?.price)) { handlePrice(p._id, 'target', defaultTarget(priceMap[p._id]?.price)); setTimeout(() => e.target.select(), 0); } }}
   onChange={e => handlePrice(p._id, 'target', e.target.value)} />
  </td>
@@ -1178,7 +1178,7 @@ export default function AdminProducts() {
  onChange={e => handlePrice(p._id, 'notes', e.target.value)} />
  </td>
  {/* Last updated — show updatedAt if available, else entry date */}
- <td style={{ fontSize: 13, whiteSpace: 'nowrap', textAlign: 'center', fontWeight: 600, color: priceMap[p._id]?.isLatest ? '#b45309' : '#6b7280' }}>
+ <td style={{ fontSize: 13, whiteSpace: 'nowrap', textAlign: 'center', fontWeight: 600, color: priceMap[p._id]?.isLatest ? '#b45309' : '#78716C' }}>
   {priceMap[p._id]?.price !== '' && priceMap[p._id]?.price !== null && priceMap[p._id]?.price !== undefined
    ? <>{fmtDate(priceMap[p._id]?.updatedAt || priceMap[p._id]?.entryDate) || '—'}{priceMap[p._id]?.isLatest && <span style={{ fontSize: 10, marginLeft: 3, color: '#b45309' }}>↑prev</span>}</>
    : '—'}
@@ -1194,8 +1194,8 @@ export default function AdminProducts() {
              <div style={{ display: 'flex', gap: 3, flexWrap: 'nowrap' }}>
               <button title={p.starred ? 'Priority — shown on the TV live ribbon (click to remove)' : 'Mark as priority (show on TV live ribbon)'}
                onClick={() => toggleStar(p)}
-               style={{ padding: '4px 6px', display: 'flex', alignItems: 'center', background: p.starred ? '#fef3c7' : '#fff', border: `1.5px solid ${p.starred ? '#f59e0b' : '#e5e7eb'}`, borderRadius: 6, cursor: 'pointer' }}>
-               <svg width="15" height="15" viewBox="0 0 24 24" fill={p.starred ? '#f59e0b' : 'none'} stroke={p.starred ? '#f59e0b' : '#9ca3af'} strokeWidth="2" strokeLinejoin="round"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.3 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2" /></svg>
+               style={{ padding: '4px 6px', display: 'flex', alignItems: 'center', background: p.starred ? '#fef3c7' : '#fff', border: `1.5px solid ${p.starred ? '#f59e0b' : '#E7E5E4'}`, borderRadius: 6, cursor: 'pointer' }}>
+               <svg width="15" height="15" viewBox="0 0 24 24" fill={p.starred ? '#f59e0b' : 'none'} stroke={p.starred ? '#f59e0b' : '#A8A29E'} strokeWidth="2" strokeLinejoin="round"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.3 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2" /></svg>
               </button>
               {(() => {
                const st = rowStatus[p._id];
@@ -1276,7 +1276,7 @@ export default function AdminProducts() {
            </td>
            <td>
             <input type="text" className="target-input" placeholder={defaultTarget(inlineForm.price) || 'Target ₹'} title="Target range. Leave empty for automatic: market +2% to +5%" value={inlineForm.target || ''} onChange={e => setInlineForm(f => ({ ...f, target: e.target.value }))}
-             style={{ width: 92, padding: '4px 6px', border: '1.5px solid #c4b5fd', borderRadius: 6, fontSize: 12 }} />
+             style={{ width: 92, padding: '4px 6px', border: '1.5px solid #FCD34D', borderRadius: 6, fontSize: 12 }} />
            </td>
            <td>
             <input placeholder="Note" value={inlineForm.notes} onChange={e => setInlineForm(f => ({ ...f, notes: e.target.value }))}

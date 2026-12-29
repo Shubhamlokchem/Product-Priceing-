@@ -7,7 +7,7 @@ import '../Dashboard.css';
 
 const EMPTY = { name: '', email: '', password: '', role: 'user', pages: DEFAULT_USER_PAGES };
 
-const editInput = w => ({ width: w, padding: '5px 8px', border: '1.5px solid #2558a8', borderRadius: 6, fontSize: 13 });
+const editInput = w => ({ width: w, padding: '5px 8px', border: '1.5px solid #B45309', borderRadius: 6, fontSize: 13 });
 
 export default function AdminUsers() {
  const [users, setUsers] = useState([]);
@@ -153,7 +153,7 @@ export default function AdminUsers() {
  const filtered = users.filter(u => !filterRole || u.role === filterRole);
  // Checkbox that carries the Sr No. inside it (filled blue when ticked)
  const numBox = (on, part) => ({ minWidth: 24, height: 24, padding: '0 4px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 6, fontSize: 12, fontWeight: 700,
-  border: `1.5px solid ${on || part ? '#1a3a6b' : '#94a3b8'}`, background: on ? '#1a3a6b' : part ? '#dbe7ff' : '#fff', color: on ? '#fff' : '#334155', transition: 'all 0.12s' });
+  border: `1.5px solid ${on || part ? '#1C1C1E' : '#A8A29E'}`, background: on ? '#1C1C1E' : part ? '#FDEFD7' : '#fff', color: on ? '#fff' : '#44403C', transition: 'all 0.12s' });
  const selIds = filtered.filter(u => selected.has(u._id)).map(u => u._id);
  const allOn = filtered.length > 0 && selIds.length === filtered.length;
  const someOn = selIds.length > 0 && !allOn;
@@ -161,17 +161,17 @@ export default function AdminUsers() {
  // Compact one-line IP editor: each IP is its own chip (× removes it), type the next one and press Enter or +
  const ipEditor = ({ title, bulk, onSave }) => (
  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '4px 0' }}>
- <span style={{ fontSize: 12, fontWeight: 700, color: '#1a3a6b', whiteSpace: 'nowrap' }}>{title}</span>
+ <span style={{ fontSize: 12, fontWeight: 700, color: '#1C1C1E', whiteSpace: 'nowrap' }}>{title}</span>
  {bulk && (
- <select value={ipMode} onChange={e => setIpMode(e.target.value)} style={{ padding: '4px 6px', border: '1.5px solid #cbd5e1', borderRadius: 7, fontSize: 12, fontWeight: 600 }}>
+ <select value={ipMode} onChange={e => setIpMode(e.target.value)} style={{ padding: '4px 6px', border: '1.5px solid #D6D3D1', borderRadius: 7, fontSize: 12, fontWeight: 600 }}>
  <option value="add">Add these IPs</option>
  <option value="replace">Replace with these IPs</option>
  <option value="remove">Delete these IPs</option>
  </select>
  )}
- <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', flex: 1, minWidth: 260, padding: '3px 6px', background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 8 }}>
+ <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', flex: 1, minWidth: 260, padding: '3px 6px', background: '#fff', border: '1.5px solid #D6D3D1', borderRadius: 8 }}>
  {ipList.map(ip => (
- <span key={ip} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600, color: '#0e7490', background: '#ecfeff', border: '1px solid #a5f3fc', padding: '1px 3px 1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>
+ <span key={ip} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600, color: '#B45309', background: '#FEF7EC', border: '1px solid #F2D29B', padding: '1px 3px 1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>
  {ip}
  <span onClick={() => setIpList(l => l.filter(x => x !== ip))} title="Remove this IP" style={{ cursor: 'pointer', color: '#dc2626', fontSize: 14, lineHeight: 1, padding: '0 3px' }}>×</span>
  </span>
@@ -182,11 +182,11 @@ export default function AdminUsers() {
  placeholder={ipList.length ? 'Next IP…' : 'Type an IP, press Enter (e.g. 203.0.113.7 or 203.0.113.*)'}
  style={{ flex: 1, minWidth: 150, border: 'none', outline: 'none', fontSize: 12, padding: '4px 2px', background: 'transparent' }} />
  <button type="button" onClick={() => pushIps(ipDraft)} title="Add this IP"
- style={{ width: 22, height: 22, borderRadius: 6, border: 'none', background: '#1d58a8', color: '#fff', fontWeight: 800, cursor: 'pointer', lineHeight: 1, opacity: ipDraft.trim() ? 1 : 0.45 }}>+</button>
+ style={{ width: 22, height: 22, borderRadius: 6, border: 'none', background: '#B45309', color: '#fff', fontWeight: 800, cursor: 'pointer', lineHeight: 1, opacity: ipDraft.trim() ? 1 : 0.45 }}>+</button>
  </div>
  {myIp && !ipList.includes(myIp) && (
  <button type="button" onClick={() => pushIps(myIp)} title={`Add the IP you are using now (${myIp})`}
- style={{ fontSize: 11, fontWeight: 700, color: '#1d58a8', background: '#fff', border: '1px solid #93c5fd', borderRadius: 7, padding: '4px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>+ My IP</button>
+ style={{ fontSize: 11, fontWeight: 700, color: '#B45309', background: '#fff', border: '1px solid #D6D3D1', borderRadius: 7, padding: '4px 8px', cursor: 'pointer', whiteSpace: 'nowrap' }}>+ My IP</button>
  )}
  <button type="button" className="btn btn-sm btn-accent" disabled={ipSaving} onClick={onSave}>{ipSaving ? 'Saving…' : 'Save'}</button>
  <button type="button" className="btn btn-sm btn-danger" onClick={() => { setIpEdit(null); setIpList([]); setIpDraft(''); }}>Cancel</button>
@@ -198,16 +198,16 @@ export default function AdminUsers() {
  {/* ── Sticky compact header row ── */}
  <div className="sticky-page-header">
  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'nowrap' }}>
-  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1a3a6b', flexShrink: 0 }}>Create / Manage IDs</h2>
+  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1C1C1E', flexShrink: 0 }}>Create / Manage IDs</h2>
   <div style={{ flex: 1 }} />
   {/* Stats inline */}
-  {myIp && <span title="The IP address you are using right now" style={{ fontSize: 11, color: '#475569', background: '#f1f5f9', border: '1px solid #e2e8f0', padding: '3px 9px', borderRadius: 99 }}>Your IP: <strong>{myIp}</strong></span>}
-  <span style={{ fontSize: 12, color: '#6b7280' }}>Total: <strong style={{ color: '#1a3a6b' }}>{users.length}</strong></span>
-  <span style={{ fontSize: 12, color: '#7c3aed', fontWeight: 600 }}>Admins: {adminCount}</span>
+  {myIp && <span title="The IP address you are using right now" style={{ fontSize: 11, color: '#57534E', background: '#F5F5F4', border: '1px solid #E7E5E4', padding: '3px 9px', borderRadius: 99 }}>Your IP: <strong>{myIp}</strong></span>}
+  <span style={{ fontSize: 12, color: '#78716C' }}>Total: <strong style={{ color: '#1C1C1E' }}>{users.length}</strong></span>
+  <span style={{ fontSize: 12, color: '#B45309', fontWeight: 600 }}>Admins: {adminCount}</span>
   <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>Users: {userCount}</span>
   {/* Role filter */}
   <select value={filterRole} onChange={e => setFilterRole(e.target.value)}
-   style={{ padding: '6px 10px', border: '1.5px solid #e5e7eb', borderRadius: 7, fontSize: 12, background: '#fff', flexShrink: 0 }}>
+   style={{ padding: '6px 10px', border: '1.5px solid #E7E5E4', borderRadius: 7, fontSize: 12, background: '#fff', flexShrink: 0 }}>
    <option value="">All Roles</option>
    <option value="admin">Admin</option>
    <option value="user">User</option>
@@ -215,7 +215,7 @@ export default function AdminUsers() {
   {/* Bulk IP: add / replace / delete IPs on all ticked accounts in one go */}
   <button onClick={() => { if (!selIds.length) { setMsg({ type: 'error', text: 'Tick the accounts first (or use Select all), then click Bulk IP.' }); return; } openIpEdit('bulk', []); }}
    style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700, borderRadius: 7, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
-    background: selIds.length ? '#0e7490' : '#fff', color: selIds.length ? '#fff' : '#0e7490', border: '1.5px solid #0e7490' }}>
+    background: selIds.length ? '#B45309' : '#fff', color: selIds.length ? '#fff' : '#B45309', border: '1.5px solid #B45309' }}>
    Bulk IP{selIds.length ? ` (${selIds.length})` : ''}
   </button>
   {/* Create button */}
@@ -231,7 +231,7 @@ export default function AdminUsers() {
  {/* Create form */}
  {showForm ? (
  <div className="card" style={{ marginBottom: 20 }}>
- <h3 style={{ marginBottom: 20, color: '#1a3a6b', fontSize: 16 }}>Create New Account</h3>
+ <h3 style={{ marginBottom: 20, color: '#1C1C1E', fontSize: 16 }}>Create New Account</h3>
  <form onSubmit={submit}>
  <div className="form-grid">
  <div className="form-field">
@@ -290,7 +290,7 @@ export default function AdminUsers() {
  <div className="table-wrap">
  {/* Bulk IP editor (one compact line) */}
  {ipEdit === 'bulk' && selIds.length > 0 && (
- <div style={{ padding: '4px 10px', marginBottom: 8, background: '#ecfeff', border: '1px solid #a5f3fc', borderRadius: 9 }}>
+ <div style={{ padding: '4px 10px', marginBottom: 8, background: '#FEF7EC', border: '1px solid #F2D29B', borderRadius: 9 }}>
  {ipEditor({
  title: `${selIds.length} account${selIds.length > 1 ? 's' : ''}:`,
  bulk: true,
@@ -325,7 +325,7 @@ export default function AdminUsers() {
  <tbody>
  {filtered.map((u, i) => (
  <>
- <tr key={u._id} style={{ background: selected.has(u._id) ? '#f0f5ff' : undefined }}>
+ <tr key={u._id} style={{ background: selected.has(u._id) ? '#FEF7EC' : undefined }}>
  <td style={{ whiteSpace: 'nowrap' }}>
  <label title={selected.has(u._id) ? 'Unselect' : 'Select'} style={{ display: 'inline-flex', cursor: 'pointer' }}>
  <input type="checkbox" checked={selected.has(u._id)} onChange={() => toggleSel(u._id)}
@@ -345,7 +345,7 @@ export default function AdminUsers() {
  ) : (
  <>
  <td><div className="product-name">{u.name}</div></td>
- <td style={{ color: '#2d3748' }}>{u.email}</td>
+ <td style={{ color: '#292524' }}>{u.email}</td>
  </>
  )}
  <td>
@@ -357,9 +357,9 @@ export default function AdminUsers() {
  <select value={u.role} disabled={roleSaving === u._id} onChange={e => changeRole(u, e.target.value)}
  title="Change this account's role"
  style={{ padding: '4px 8px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer',
- border: `1.5px solid ${u.role === 'admin' ? '#fcd34d' : '#93c5fd'}`,
- background: u.role === 'admin' ? '#fef3c7' : '#dbeafe',
- color: u.role === 'admin' ? '#92400e' : '#1e40af' }}>
+ border: `1.5px solid ${u.role === 'admin' ? '#fcd34d' : '#D6D3D1'}`,
+ background: u.role === 'admin' ? '#fef3c7' : '#FDEFD7',
+ color: u.role === 'admin' ? '#92400e' : '#92400E' }}>
  <option value="admin">Admin</option>
  <option value="user">User</option>
  </select>
@@ -371,9 +371,9 @@ export default function AdminUsers() {
  <td>
  <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', maxWidth: 320 }}>
  {(u.allowedIps || []).length === 0
- ? <span style={{ fontSize: 11, color: '#9ca3af' }}>Any IP</span>
+ ? <span style={{ fontSize: 11, color: '#A8A29E' }}>Any IP</span>
  : u.allowedIps.map(ip => (
- <span key={ip} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 11, fontWeight: 600, color: '#0e7490', background: '#ecfeff', border: '1px solid #a5f3fc', padding: '1px 3px 1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>
+ <span key={ip} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, fontSize: 11, fontWeight: 600, color: '#B45309', background: '#FEF7EC', border: '1px solid #F2D29B', padding: '1px 3px 1px 8px', borderRadius: 99, whiteSpace: 'nowrap' }}>
  {ip}
  <span title="Delete this IP" onClick={() => { if (window.confirm(`Delete IP ${ip} from ${u.name}?`)) saveIps([u._id], [ip], 'remove'); }}
  style={{ cursor: 'pointer', color: '#dc2626', fontSize: 14, lineHeight: 1, padding: '0 3px' }}>×</span>
@@ -381,12 +381,12 @@ export default function AdminUsers() {
  ))}
  <button onClick={() => (ipEdit === u._id ? setIpEdit(null) : openIpEdit(u._id, [...(u.allowedIps || [])]))}
  title="Add or change the IP addresses this account can log in from"
- style={{ fontSize: 11, fontWeight: 700, color: '#1d58a8', background: '#fff', border: '1px dashed #93c5fd', borderRadius: 99, padding: '1px 9px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+ style={{ fontSize: 11, fontWeight: 700, color: '#B45309', background: '#fff', border: '1px dashed #D6D3D1', borderRadius: 99, padding: '1px 9px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
  {(u.allowedIps || []).length ? '+ Add / Edit' : '+ Add IP'}
  </button>
  </div>
  </td>
- <td style={{ fontSize: 13, color: '#718096' }}>
+ <td style={{ fontSize: 13, color: '#78716C' }}>
  {new Date(u.createdAt).toLocaleDateString('en-IN')}
  </td>
  <td>
@@ -398,7 +398,7 @@ export default function AdminUsers() {
  ) : (
  <div style={{ display: 'flex', gap: 6 }}>
  <button title="Edit name and email" onClick={() => startEdit(u)}
- style={{ padding: '5px 12px', fontSize: 12, fontWeight: 700, borderRadius: 7, cursor: 'pointer', border: '1.5px solid #93c5fd', background: '#eff6ff', color: '#1d4ed8' }}>
+ style={{ padding: '5px 12px', fontSize: 12, fontWeight: 700, borderRadius: 7, cursor: 'pointer', border: '1.5px solid #D6D3D1', background: '#FEF7EC', color: '#B45309' }}>
  Edit
  </button>
  <button className="btn btn-sm btn-primary"
@@ -414,7 +414,7 @@ export default function AdminUsers() {
  </td>
  </tr>
  {ipEdit === u._id && (
- <tr key={u._id + '_ips'} style={{ background: '#f0f9ff' }}>
+ <tr key={u._id + '_ips'} style={{ background: '#FEF7EC' }}>
  <td colSpan={7} style={{ padding: '4px 12px' }}>{ipEditor({
  title: `${u.name}:`,
  onSave: () => saveIps([u._id], pendingIps(), 'replace'),
@@ -428,7 +428,7 @@ export default function AdminUsers() {
  <span style={{ fontSize: 13, fontWeight: 600, color: '#92400e' }}>New password for {u.name}:</span>
  <input type="password" placeholder="Enter new password"
  value={newPwd} onChange={e => setNewPwd(e.target.value)}
- style={{ padding: '7px 12px', border: '1.5px solid #e2e8f0', borderRadius: 7, fontSize: 14, width: 220 }} />
+ style={{ padding: '7px 12px', border: '1.5px solid #E7E5E4', borderRadius: 7, fontSize: 14, width: 220 }} />
  <button className="btn btn-sm btn-accent" onClick={() => resetPassword(u._id)}>Confirm Reset</button>
  <button className="btn btn-sm btn-danger" onClick={() => { setResetId(null); setNewPwd(''); }}>Cancel</button>
  </div>

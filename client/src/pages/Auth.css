@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #0f2044 0%, #1a3a6b 50%, #0e3060 100%);
+  background: linear-gradient(145deg, #141414 0%, #1C1C1E 50%, #1C1C1E 100%);
   padding: 20px;
   position: relative;
   overflow: hidden;
@@ -22,7 +22,7 @@
   content: '';
   position: absolute;
   width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(37,88,168,0.2) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(217,119,6,0.2) 0%, transparent 70%);
   bottom: -100px; left: -100px;
   border-radius: 50%;
 }
@@ -46,7 +46,7 @@
 .logo-icon {
   width: 60px;
   height: 60px;
-  background: linear-gradient(135deg, #1a3a6b, #e8a020);
+  background: linear-gradient(135deg, #1C1C1E, #D97706);
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -59,7 +59,7 @@
 
 .auth-logo h1 {
   font-size: 24px;
-  color: #1a3a6b;
+  color: #1C1C1E;
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -75,7 +75,7 @@
 }
 
 .auth-logo p {
-  color: #718096;
+  color: #78716C;
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.3px;
@@ -83,7 +83,7 @@
 
 .auth-divider {
   height: 1px;
-  background: #e2e8f0;
+  background: #E7E5E4;
   margin: 0 0 24px;
 }
 
@@ -95,7 +95,7 @@
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #4a5568;
+  color: #57534E;
   margin-bottom: 7px;
   text-transform: capitalize;
   letter-spacing: 0.1px;
@@ -105,19 +105,19 @@
 .form-group select {
   width: 100%;
   padding: 11px 14px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #E7E5E4;
   border-radius: 9px;
   font-size: 14px;
   transition: border-color 0.2s, box-shadow 0.2s;
-  background: #fafbfc;
-  color: #2d3748;
+  background: #FAFAF9;
+  color: #292524;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #2558a8;
+  border-color: #B45309;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(37,88,168,0.1);
+  box-shadow: 0 0 0 3px rgba(217,119,6,0.1);
 }
 
 .auth-error {
@@ -133,20 +133,20 @@
 .auth-btn {
   width: 100%;
   padding: 13px;
-  background: linear-gradient(135deg, #1a3a6b 0%, #2558a8 100%);
+  background: linear-gradient(135deg, #1C1C1E 0%, #B45309 100%);
   color: white;
   border-radius: 10px;
   font-size: 15px;
   font-weight: 700;
   transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
   letter-spacing: 0.3px;
-  box-shadow: 0 4px 14px rgba(26,58,107,0.35);
+  box-shadow: 0 4px 14px rgba(28,28,30,0.35);
 }
 
 .auth-btn:hover:not(:disabled) {
   opacity: 0.93;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(26,58,107,0.4);
+  box-shadow: 0 6px 20px rgba(28,28,30,0.4);
 }
 .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -154,10 +154,10 @@
   text-align: center;
   margin-top: 20px;
   font-size: 14px;
-  color: #718096;
+  color: #78716C;
 }
 
 .auth-link a {
-  color: #2558a8;
+  color: #B45309;
   font-weight: 600;
 }

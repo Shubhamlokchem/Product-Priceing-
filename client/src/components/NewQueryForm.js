@@ -68,25 +68,25 @@ export default function NewQueryForm({ onDone, setMsg }) {
   return !q || productLabel(p).toLowerCase().includes(q);
  });
  const totalChosen = picked.size + newItems.length + (newDraft.productName.trim() ? 1 : 0);
- const inp = { padding: '6px 9px', border: '1.5px solid #dbe3f4', borderRadius: 7, fontSize: 12, outline: 'none', background: '#fff' };
+ const inp = { padding: '6px 9px', border: '1.5px solid #E7E5E4', borderRadius: 7, fontSize: 12, outline: 'none', background: '#fff' };
 
  return (
-  <form onSubmit={submitQuery} style={{ marginBottom: 12, border: '1px solid #dbe3f4', borderLeft: '4px solid #1a3a6b', borderRadius: 10, padding: '10px 12px', background: '#fff', boxShadow: '0 2px 8px rgba(26,58,107,0.06)' }}>
+  <form onSubmit={submitQuery} style={{ marginBottom: 12, border: '1px solid #E7E5E4', borderLeft: '4px solid #1C1C1E', borderRadius: 10, padding: '10px 12px', background: '#fff', boxShadow: '0 2px 8px rgba(28,28,30,0.06)' }}>
    {/* Single compact row */}
    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
     <div style={{ position: 'relative' }} ref={pickerRef}>
      <button type="button" onClick={() => setShowPicker(v => !v)}
       style={{ ...inp, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', fontWeight: 600, minWidth: 200,
-       color: totalChosen ? '#1a3a6b' : '#6b7280', borderColor: showPicker || totalChosen ? '#1a3a6b' : '#dbe3f4' }}>
+       color: totalChosen ? '#1C1C1E' : '#78716C', borderColor: showPicker || totalChosen ? '#1C1C1E' : '#E7E5E4' }}>
       <span style={{ flex: 1, textAlign: 'left' }}>{totalChosen ? `${totalChosen} product${totalChosen > 1 ? 's' : ''} chosen` : 'Choose products'}</span>
-      {totalChosen > 0 && <span style={{ background: '#1a3a6b', color: '#fff', fontSize: 10, padding: '1px 7px', borderRadius: 99 }}>{totalChosen}</span>}
+      {totalChosen > 0 && <span style={{ background: '#1C1C1E', color: '#fff', fontSize: 10, padding: '1px 7px', borderRadius: 99 }}>{totalChosen}</span>}
       <span style={{ fontSize: 10 }}>▾</span>
      </button>
 
      {showPicker && (
-      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 300, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, boxShadow: '0 12px 32px rgba(0,0,0,0.14)', width: 400, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 300, background: '#fff', border: '1px solid #E7E5E4', borderRadius: 12, boxShadow: '0 12px 32px rgba(0,0,0,0.14)', width: 400, overflow: 'hidden' }}>
        {/* Search */}
-       <div style={{ padding: 8, display: 'flex', gap: 6, alignItems: 'center', borderBottom: '1px solid #f1f3f7' }}>
+       <div style={{ padding: 8, display: 'flex', gap: 6, alignItems: 'center', borderBottom: '1px solid #F5F5F4' }}>
         <input autoFocus value={pickSearch} onChange={e => setPickSearch(e.target.value)} placeholder="🔍 Search products…" style={{ ...inp, flex: 1 }} />
         {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())}
          style={{ fontSize: 11, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Clear</button>}
@@ -94,12 +94,12 @@ export default function NewQueryForm({ onDone, setMsg }) {
        {/* Checkbox list */}
        <div style={{ maxHeight: 240, overflowY: 'auto', padding: '4px 0' }}>
         {pickList.length === 0
-         ? <div style={{ padding: '10px 12px', fontSize: 12, color: '#9ca3af' }}>{allProducts.length ? 'No match — add it as a new product below.' : 'Loading products…'}</div>
+         ? <div style={{ padding: '10px 12px', fontSize: 12, color: '#A8A29E' }}>{allProducts.length ? 'No match — add it as a new product below.' : 'Loading products…'}</div>
          : pickList.map(p => (
-          <label key={p._id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 12px', cursor: 'pointer', fontSize: 12, background: picked.has(p._id) ? '#eef3ff' : 'transparent', color: '#374151' }}>
-           <input type="checkbox" checked={picked.has(p._id)} onChange={() => togglePick(p._id)} style={{ accentColor: '#1a3a6b', cursor: 'pointer' }} />
-           <strong style={{ color: '#1a3a6b', fontWeight: 600 }}>{p.group}</strong>
-           <span style={{ color: '#9ca3af', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <label key={p._id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 12px', cursor: 'pointer', fontSize: 12, background: picked.has(p._id) ? '#FEF7EC' : 'transparent', color: '#44403C' }}>
+           <input type="checkbox" checked={picked.has(p._id)} onChange={() => togglePick(p._id)} style={{ accentColor: '#1C1C1E', cursor: 'pointer' }} />
+           <strong style={{ color: '#1C1C1E', fontWeight: 600 }}>{p.group}</strong>
+           <span style={{ color: '#A8A29E', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {[p.make, p.coo, p.grade, p.purity].filter(Boolean).join(' · ')}
            </span>
           </label>
@@ -109,7 +109,7 @@ export default function NewQueryForm({ onDone, setMsg }) {
        <div style={{ padding: 8, background: '#fffbeb', borderTop: '1px solid #fde68a' }}>
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 5 }}>
          <span style={{ fontSize: 10, fontWeight: 700, color: '#92400e', textTransform: 'uppercase', letterSpacing: 0.4 }}>New products</span>
-         {newItems.length > 0 && <span style={{ marginLeft: 6, fontSize: 10, background: '#e8a020', color: '#fff', padding: '0 6px', borderRadius: 99, fontWeight: 700 }}>{newItems.length} added</span>}
+         {newItems.length > 0 && <span style={{ marginLeft: 6, fontSize: 10, background: '#D97706', color: '#fff', padding: '0 6px', borderRadius: 99, fontWeight: 700 }}>{newItems.length} added</span>}
         </div>
 
         {/* Already-added new products */}
@@ -134,7 +134,7 @@ export default function NewQueryForm({ onDone, setMsg }) {
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addNewItem(); } }}
           placeholder={newItems.length ? 'Next product name…' : 'Product name *'} style={{ ...inp, flex: 1 }} />
          <button type="button" onClick={addNewItem} title="Add this product"
-          style={{ padding: '0 12px', background: '#e8a020', color: '#fff', border: 'none', borderRadius: 7, fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: newDraft.productName.trim() ? 1 : 0.55 }}>
+          style={{ padding: '0 12px', background: '#D97706', color: '#fff', border: 'none', borderRadius: 7, fontSize: 16, fontWeight: 700, cursor: 'pointer', opacity: newDraft.productName.trim() ? 1 : 0.55 }}>
           +
          </button>
         </div>
@@ -156,7 +156,7 @@ export default function NewQueryForm({ onDone, setMsg }) {
     <input value={form.origin} onChange={e => setForm(f => ({ ...f, origin: e.target.value }))}
      placeholder="Region" style={{ ...inp, width: 90 }} />
     <button type="submit" disabled={submitting}
-     style={{ padding: '7px 18px', background: 'linear-gradient(135deg,#1a3a6b,#2451a0)', color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(26,58,107,0.25)' }}>
+     style={{ padding: '7px 18px', background: 'linear-gradient(135deg,#1C1C1E,#292524)', color: '#fff', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', boxShadow: '0 2px 6px rgba(28,28,30,0.25)' }}>
      {submitting ? 'Sending…' : totalChosen > 1 ? `Send ${totalChosen} Queries` : 'Send'}
     </button>
    </div>
@@ -165,14 +165,14 @@ export default function NewQueryForm({ onDone, setMsg }) {
    {(picked.size > 0 || newItems.length > 0) && (
     <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginTop: 8 }}>
      {allProducts.filter(p => picked.has(p._id)).map(p => (
-      <span key={p._id} style={{ fontSize: 11, background: '#eef3ff', color: '#1a3a6b', padding: '3px 4px 3px 9px', borderRadius: 99, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <span key={p._id} style={{ fontSize: 11, background: '#FEF7EC', color: '#1C1C1E', padding: '3px 4px 3px 9px', borderRadius: 99, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
        {productLabel(p)}
-       <span onClick={() => togglePick(p._id)} style={{ cursor: 'pointer', color: '#94a3b8', fontSize: 13, lineHeight: 1, padding: '0 3px' }}>×</span>
+       <span onClick={() => togglePick(p._id)} style={{ cursor: 'pointer', color: '#A8A29E', fontSize: 13, lineHeight: 1, padding: '0 3px' }}>×</span>
       </span>
      ))}
      {newItems.map((n, i) => (
       <span key={i} style={{ fontSize: 11, background: '#fef3c7', color: '#92400e', padding: '3px 4px 3px 9px', borderRadius: 99, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-       <span style={{ fontSize: 9, background: '#e8a020', color: '#fff', padding: '0 5px', borderRadius: 4 }}>NEW</span>
+       <span style={{ fontSize: 9, background: '#D97706', color: '#fff', padding: '0 5px', borderRadius: 4 }}>NEW</span>
        {[n.productName, n.make, n.coo, n.grade, n.purity].filter(Boolean).join(' · ')}
        <span onClick={() => setNewItems(a => a.filter((_, j) => j !== i))} style={{ cursor: 'pointer', color: '#b45309', fontSize: 13, lineHeight: 1, padding: '0 3px' }}>×</span>
       </span>

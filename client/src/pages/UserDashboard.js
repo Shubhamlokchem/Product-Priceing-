@@ -54,7 +54,7 @@ export default function UserDashboard() {
  <Sidebar links={links} />
  <main className="dashboard-main">
  {!home ? (
-  <div className="card" style={{ marginTop: 40, textAlign: 'center', color: '#64748b' }}>
+  <div className="card" style={{ marginTop: 40, textAlign: 'center', color: '#78716C' }}>
    No pages have been given to your account yet. Please contact the admin.
   </div>
  ) : (

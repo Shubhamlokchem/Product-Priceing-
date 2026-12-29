@@ -151,7 +151,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
  const hm = hms.slice(0, 5), sec = hms.slice(5);
 
  return (
-  <div style={{ height, flexShrink: 0, position: 'relative', zIndex: 5, background: 'linear-gradient(90deg, #071f47 0%, #0b3f8c 48%, #0f5fae 100%)', boxShadow: '0 4px 18px rgba(0,0,0,0.4), inset 0 -1px 0 rgba(255,255,255,0.08)' }}>
+  <div style={{ height, flexShrink: 0, position: 'relative', zIndex: 5, background: '#1C1C1E', boxShadow: '0 4px 18px rgba(0,0,0,0.4), inset 0 -1px 0 rgba(255,255,255,0.08)' }}>
    <div style={{ height: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: '0 14px' }}>
     {/* brand */}
     <div style={{ width: 38, height: 38, flexShrink: 0, background: '#fff', borderRadius: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 3px 12px rgba(0,0,0,0.35)' }}>
@@ -160,7 +160,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, whiteSpace: 'nowrap' }}>
      <span style={{ fontSize: 17, fontWeight: 800, color: '#fff', letterSpacing: 0.4 }}>Lok Chemicals</span>
      <span style={{ width: 1, height: 20, background: 'rgba(255,255,255,0.3)' }} />
-     <span style={{ fontSize: 12, fontWeight: 800, color: '#bae6fd', letterSpacing: 1.6, textTransform: 'uppercase', padding: '3px 10px', borderRadius: 99, background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(125,211,252,0.35)' }} title={`Version ${BOARD_VERSION}`}>Live Price Index</span>
+     <span style={{ fontSize: 12, fontWeight: 800, color: '#E7E5E4', letterSpacing: 1.6, textTransform: 'uppercase', padding: '3px 10px', borderRadius: 99, background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(252,211,77,0.35)' }} title={`Version ${BOARD_VERSION}`}>Live Price Index</span>
     </div>
 
     <div style={{ flex: 1 }} />
@@ -174,16 +174,16 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
 
     {/* auto refresh */}
     <span style={chip({ padding: '0 8px 0 6px' })} title="Prices refresh automatically">
-     <Ring value={countdown} total={REFRESH_SEC} color={countdown <= 2 ? '#fca5a5' : '#7dd3fc'} />
-     <span style={{ fontSize: 9.5, fontWeight: 800, color: '#bae6fd', letterSpacing: 0.6 }}>REFRESH</span>
+     <Ring value={countdown} total={REFRESH_SEC} color={countdown <= 2 ? '#fca5a5' : '#D6D3D1'} />
+     <span style={{ fontSize: 9.5, fontWeight: 800, color: '#E7E5E4', letterSpacing: 0.6 }}>REFRESH</span>
     </span>
 
     {/* pages */}
     {pages > 1 && (
      <span style={chip({ padding: '0 5px', gap: 5 })}>
-      <button onClick={onPrev} style={roundB} aria-label="Previous page" {...hov('rgba(56,189,248,0.45)')}>‹</button>
+      <button onClick={onPrev} style={roundB} aria-label="Previous page" {...hov('rgba(245,158,11,0.45)')}>‹</button>
       <span style={{ fontSize: 11.5, color: '#fff', fontWeight: 900, fontVariantNumeric: 'tabular-nums', minWidth: 30, textAlign: 'center' }}>{page + 1}<span style={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700 }}> / {pages}</span></span>
-      <button onClick={onNext} style={roundB} aria-label="Next page" {...hov('rgba(56,189,248,0.45)')}>›</button>
+      <button onClick={onNext} style={roundB} aria-label="Next page" {...hov('rgba(245,158,11,0.45)')}>›</button>
       <Ring value={pageCountdown} total={15} color="#fcd34d" />
      </span>
     )}
@@ -213,23 +213,23 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
     {/* export (filter icon) */}
     {onExport && (
      <span ref={exportRef} style={{ position: 'relative', display: 'inline-flex' }}>
-      <button onClick={() => setShowExport(v => !v)} title="Export prices" aria-label="Export prices" style={{ ...iconB(), ...(showExport ? { background: 'rgba(56,189,248,0.45)' } : {}) }} {...hov('rgba(56,189,248,0.45)')}>
+      <button onClick={() => setShowExport(v => !v)} title="Export prices" aria-label="Export prices" style={{ ...iconB(), ...(showExport ? { background: 'rgba(245,158,11,0.45)' } : {}) }} {...hov('rgba(245,158,11,0.45)')}>
        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" /></svg>
       </button>
       {showExport && (
        <div style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: 230, background: '#fff', borderRadius: 12, boxShadow: '0 16px 40px rgba(0,0,0,0.35)', padding: 6, zIndex: 50 }}>
-        <div style={{ fontSize: 10, fontWeight: 800, color: '#64748b', letterSpacing: 0.8, padding: '4px 8px 6px', textTransform: 'uppercase' }}>Export prices (Excel / CSV)</div>
+        <div style={{ fontSize: 10, fontWeight: 800, color: '#78716C', letterSpacing: 0.8, padding: '4px 8px 6px', textTransform: 'uppercase' }}>Export prices (Excel / CSV)</div>
         {[
          { label: 'All prices on the board', sub: `${live} products`, act: () => onExport('all') },
          { label: 'Updated today only', sub: 'Prices saved today', act: () => onExport('today') },
         ].map(o => (
          <button key={o.label} onClick={() => { o.act(); setShowExport(false); }}
-          onMouseEnter={e => { e.currentTarget.style.background = '#f0f7ff'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          onMouseEnter={e => { e.currentTarget.style.background = '#FEF7EC'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
           style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '8px', border: 'none', background: 'transparent', borderRadius: 8, cursor: 'pointer', textAlign: 'left' }}>
           <span style={{ width: 28, height: 28, borderRadius: 8, background: '#ecfdf5', color: '#047857', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
           </span>
-          <span><span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>{o.label}</span><span style={{ fontSize: 11, color: '#64748b' }}>{o.sub}</span></span>
+          <span><span style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#1C1C1E' }}>{o.label}</span><span style={{ fontSize: 11, color: '#78716C' }}>{o.sub}</span></span>
          </button>
         ))}
        </div>
@@ -238,7 +238,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
     )}
 
     {/* full screen */}
-    <button onClick={toggleFs} title={isFs ? 'Exit full screen' : 'Full screen'} aria-label={isFs ? 'Exit full screen' : 'Full screen'} style={iconB()} {...hov('rgba(56,189,248,0.45)')}>
+    <button onClick={toggleFs} title={isFs ? 'Exit full screen' : 'Full screen'} aria-label={isFs ? 'Exit full screen' : 'Full screen'} style={iconB()} {...hov('rgba(245,158,11,0.45)')}>
      {isFs ? (
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg>
      ) : (
@@ -253,7 +253,7 @@ function TvTopBar({ height, date, live, countdown, page, pages, pageCountdown, p
    </div>
    {/* page progress line */}
    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: 'rgba(255,255,255,0.08)' }}>
-    {progressPct != null && <div style={{ height: '100%', width: `${progressPct}%`, background: 'linear-gradient(90deg,#38bdf8,#4ade80,#fcd34d)', transition: 'width 1s linear' }} />}
+    {progressPct != null && <div style={{ height: '100%', width: `${progressPct}%`, background: '#F59E0B', transition: 'width 1s linear' }} />}
    </div>
    <style>{`@keyframes tvpulse{0%,100%{opacity:1}50%{opacity:.3}}`}</style>
   </div>
@@ -287,7 +287,7 @@ function PriceTicker({ items, notice = '' }) {
    {notes.join(SEP)}{notes.length && starred.length ? SEP : ''}
    {starred.length > 0 && (
     <>
-     <span style={{ display: 'inline-block', background: '#0b3f8c', color: '#fff', fontSize: 12.5, fontWeight: 700, letterSpacing: 0.4, padding: '3px 12px', borderRadius: 4, marginRight: 12, verticalAlign: 'middle' }}>{PRIORITY_LABEL}</span>
+     <span style={{ display: 'inline-block', background: '#1C1C1E', color: '#fff', fontSize: 12.5, fontWeight: 700, letterSpacing: 0.4, padding: '3px 12px', borderRadius: 4, marginRight: 12, verticalAlign: 'middle' }}>{PRIORITY_LABEL}</span>
      {starred.join(SEP)}
     </>
    )}
@@ -303,7 +303,7 @@ function PriceTicker({ items, notice = '' }) {
   return () => window.removeEventListener('resize', measure);
  }, [text]);
  return (
-  <div style={{ background: 'transparent', color: '#0a2a5e', padding: '9px 0', overflow: 'hidden', whiteSpace: 'nowrap', fontSize: 14, fontWeight: 800 }}>
+  <div style={{ background: 'transparent', color: '#1A1A1A', padding: '9px 0', overflow: 'hidden', whiteSpace: 'nowrap', fontSize: 14, fontWeight: 800 }}>
    <div ref={runRef} style={{ display: 'inline-block', animation: `ticker ${dur.toFixed(1)}s linear infinite`, paddingLeft: '100%' }}>
     {run}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{run}
    </div>
@@ -317,7 +317,7 @@ const PRICE_TERMS = ['Subject to payment & delivery terms', 'Subject to relation
 const TERMS_H = 26;
 function PriceTerms() {
  return (
-  <div style={{ height: TERMS_H, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, padding: '0 12px', background: '#061a3d', borderBottom: '1px solid rgba(147,197,253,0.25)', color: '#fff', fontSize: 13.5, fontWeight: 800, letterSpacing: 0.2, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+  <div style={{ height: TERMS_H, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, padding: '0 12px', background: '#0F0F0F', borderBottom: '1px solid rgba(214,211,209,0.25)', color: '#fff', fontSize: 13.5, fontWeight: 800, letterSpacing: 0.2, whiteSpace: 'nowrap', overflow: 'hidden' }}>
    <span style={{ color: '#fcd34d', fontWeight: 900, letterSpacing: 1, fontSize: 12.5 }}>PRICES ARE</span>
    {PRICE_TERMS.map(t => <span key={t}><span style={{ color: '#fcd34d', marginRight: 4 }}>*</span>{t}</span>)}
   </div>
@@ -329,17 +329,17 @@ function GroupRow({ group, groupItems, showCost = true }) {
  const [open, setOpen] = useState(false);
  const priced = groupItems.filter(i => i.price !== null).length;
  return (
-  <div style={{ marginBottom: 8, border: '1px solid #e5e7eb', borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
+  <div style={{ marginBottom: 8, border: '1px solid #E7E5E4', borderRadius: 10, overflow: 'hidden', background: '#fff' }}>
    {/* Group header */}
    <div onClick={() => setOpen(v => !v)}
-    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', cursor: 'pointer', background: open ? '#f0f5ff' : '#fafafa', borderBottom: open ? '1px solid #e5e7eb' : 'none', transition: 'background 0.15s' }}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a3a6b" strokeWidth="2.5" strokeLinecap="round" style={{ transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>
+    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', cursor: 'pointer', background: open ? '#FEF7EC' : '#fafafa', borderBottom: open ? '1px solid #E7E5E4' : 'none', transition: 'background 0.15s' }}>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" strokeWidth="2.5" strokeLinecap="round" style={{ transition: 'transform 0.2s', transform: open ? 'rotate(90deg)' : 'rotate(0deg)', flexShrink: 0 }}>
      <polyline points="9 18 15 12 9 6"/>
     </svg>
-    <span style={{ fontWeight: 700, color: '#1a3a6b', fontSize: 13 }}>{group}</span>
+    <span style={{ fontWeight: 700, color: '#1C1C1E', fontSize: 13 }}>{group}</span>
     {groupItems.some(i => i.product?.starred) && <span title="Priority product (starred in Manage Products)" style={{ display: 'inline-flex' }}><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" style={{ flexShrink: 0 }}><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.3 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2" /></svg></span>}
-    <span style={{ fontSize: 11, color: '#9ca3af', background: '#f3f4f6', padding: '2px 7px', borderRadius: 999 }}>{groupItems.length}</span>
-    <span style={{ fontSize: 11, fontWeight: 600, color: priced > 0 ? '#16a34a' : '#d1d5db', marginLeft: 2 }}>
+    <span style={{ fontSize: 11, color: '#A8A29E', background: '#F5F5F4', padding: '2px 7px', borderRadius: 999 }}>{groupItems.length}</span>
+    <span style={{ fontSize: 11, fontWeight: 600, color: priced > 0 ? '#16a34a' : '#D6D3D1', marginLeft: 2 }}>
      {priced}/{groupItems.length} priced
     </span>
     {/* Last updated date (prices hidden until expanded) */}
@@ -348,7 +348,7 @@ function GroupRow({ group, groupItems, showCost = true }) {
      {(() => {
       const dates = groupItems.map(i => i.updatedAt || i.date).filter(Boolean);
       const latest = dates.sort().at(-1);
-      return latest ? <span style={{ fontSize: 12, color: '#9ca3af', fontWeight: 600, marginLeft: 4, whiteSpace: 'nowrap' }}>{fmtDate(latest)}</span> : null;
+      return latest ? <span style={{ fontSize: 12, color: '#A8A29E', fontWeight: 600, marginLeft: 4, whiteSpace: 'nowrap' }}>{fmtDate(latest)}</span> : null;
      })()}
     </div>
    </div>
@@ -358,7 +358,7 @@ function GroupRow({ group, groupItems, showCost = true }) {
     <div className="table-wrap">
      <table>
       <thead>
-       <tr><th>Make</th><th>Origin</th><th>Grade</th><th>Purity</th><th>Package</th><th>Unit</th>{showCost && <th style={{ color: '#64748b' }}>Cost (₹)</th>}<th style={{ color: '#e8a020' }}>Market (₹)</th><th style={{ color: '#7c3aed' }}>Target (₹)</th><th>Notes</th><th>Updated</th></tr>
+       <tr><th>Make</th><th>Origin</th><th>Grade</th><th>Purity</th><th>Package</th><th>Unit</th>{showCost && <th style={{ color: '#78716C' }}>Cost (₹)</th>}<th style={{ color: '#D97706' }}>Market (₹)</th><th style={{ color: '#B45309' }}>Target (₹)</th><th>Notes</th><th>Updated</th></tr>
       </thead>
       <tbody>
        {groupItems.map(item => (
@@ -374,14 +374,14 @@ function GroupRow({ group, groupItems, showCost = true }) {
          <td style={{ verticalAlign: 'middle' }}>{item.product.purity || '—'}</td>
          <td style={{ fontSize: 11, verticalAlign: 'middle' }}>{item.product.itemPackage || '—'}</td>
          <td style={{ verticalAlign: 'middle' }}>{item.product.unit}</td>
-         {showCost && <td style={{ verticalAlign: 'middle', color: '#475569', fontWeight: 600 }}>{item.cost != null ? `₹${Number(item.cost).toLocaleString()}` : <span className="no-price">—</span>}</td>}
+         {showCost && <td style={{ verticalAlign: 'middle', color: '#57534E', fontWeight: 600 }}>{item.cost != null ? `₹${Number(item.cost).toLocaleString()}` : <span className="no-price">—</span>}</td>}
          <td style={{ verticalAlign: 'middle' }}>{item.price !== null
           ? <span className="price-highlight" style={{ whiteSpace: 'nowrap' }}>₹{item.price.toLocaleString()}<span className="currency">/{item.product.unit}</span><TrendArrow item={item} size="0.8em" /></span>
           : <span className="no-price">—</span>}
          </td>
-         <td style={{ verticalAlign: 'middle', color: '#7c3aed', fontWeight: 600 }}>{tgtOf(item) ? <span style={{ whiteSpace: 'nowrap' }}>₹{tgtOf(item)}</span> : <span className="no-price">—</span>}</td>
-         <td style={{ fontSize: 11, color: '#6b7280', verticalAlign: 'middle' }}>{item.notes || '—'}</td>
-         <td style={{ fontSize: 13, color: '#6b7280', whiteSpace: 'nowrap', fontWeight: 600, verticalAlign: 'middle', textAlign: 'center' }}>{fmtDate(item.updatedAt || item.date) || '—'}</td>
+         <td style={{ verticalAlign: 'middle', color: '#B45309', fontWeight: 600 }}>{tgtOf(item) ? <span style={{ whiteSpace: 'nowrap' }}>₹{tgtOf(item)}</span> : <span className="no-price">—</span>}</td>
+         <td style={{ fontSize: 11, color: '#78716C', verticalAlign: 'middle' }}>{item.notes || '—'}</td>
+         <td style={{ fontSize: 13, color: '#78716C', whiteSpace: 'nowrap', fontWeight: 600, verticalAlign: 'middle', textAlign: 'center' }}>{fmtDate(item.updatedAt || item.date) || '—'}</td>
         </tr>
        ))}
       </tbody>
@@ -609,17 +609,17 @@ export default function AdminPricing() {
   // text columns flex, short columns fixed so headers + values always show in full
   // Column definitions — Board 2 shows all of them
   const DEF2 = [
-   { h: 'SR NO.',  get: (it, n) => n, w: ['80px', '60px'], always: true, align: 'center', st: { color: '#fcd34d', fontWeight: 400 } },
+   { h: 'SR NO.',  get: (it, n) => n, w: ['80px', '60px'], always: true, align: 'center', st: { color: '#A8A29E', fontWeight: 400 } },
    { h: 'PRODUCT', get: it => it.product.group + stockTag(it.product),       w: ['minmax(0,3.2fr)', 'minmax(0,2.4fr)'], always: true, wrap: true, st: { color: '#fff', fontWeight: 400 } },
-   { h: 'MAKE',    get: it => it.product.make,        w: ['minmax(0,1.5fr)', 'minmax(0,1.3fr)'], wrap: true, st: { color: '#fde68a', fontWeight: 400 } },
+   { h: 'MAKE',    get: it => it.product.make,        w: ['minmax(0,1.5fr)', 'minmax(0,1.3fr)'], wrap: true, st: { color: '#E7E5E4', fontWeight: 400 } },
    { h: 'ORIGIN',  get: it => it.product.coo,         w: ['minmax(0,1fr)', 'minmax(0,0.9fr)'],   wrap: true, st: { fontWeight: 400 } },
    { h: 'EX',      get: it => it.ex,                  w: ['92px', '60px'],  align: 'center' },
-   { h: 'GRADE',   get: it => it.product.grade,       w: ['minmax(0,1fr)', 'minmax(0,1.1fr)'],   wrap: true, st: { color: '#c4b5fd', fontWeight: 400 } },
-   { h: 'PURITY',  get: it => it.product.purity,      w: ['90px', '58px'],  st: { color: '#7dd3fc', fontWeight: 400 } },
-   { h: 'PACK',    get: it => it.product.itemPackage, w: ['100px', '60px'], wrap: true, st: { color: '#a7f3d0' } },
+   { h: 'GRADE',   get: it => it.product.grade,       w: ['minmax(0,1fr)', 'minmax(0,1.1fr)'],   wrap: true, st: { color: '#D6D3D1', fontWeight: 400 } },
+   { h: 'PURITY',  get: it => it.product.purity,      w: ['90px', '58px'],  st: { color: '#D6D3D1', fontWeight: 400 } },
+   { h: 'PACK',    get: it => it.product.itemPackage, w: ['100px', '60px'], wrap: true, st: { color: '#D6D3D1' } },
    { h: 'MARKET ₹', get: it => it.price.toLocaleString(), w: ['120px', '80px'], always: true, align: 'right', price: true },
-   { h: 'TARGET ₹', get: it => tgtOf(it), w: ['110px', '76px'], align: 'right', st: { color: '#c4b5fd', fontWeight: 400 } },
-   { h: 'UNIT',    get: it => it.product.unit,        w: ['70px', '46px'],  always: true, align: 'center', st: { color: '#93c5fd' } },
+   { h: 'TARGET ₹', get: it => tgtOf(it), w: ['110px', '76px'], align: 'right', st: { color: '#FCD34D', fontWeight: 400 } },
+   { h: 'UNIT',    get: it => it.product.unit,        w: ['70px', '46px'],  always: true, align: 'center', st: { color: '#D6D3D1' } },
    { h: 'LAST UPDATE', get: it => fmtDateTime(it.updatedAt, it.date), w: ['150px', '96px'], always: true, align: 'center', date: true },
   ];
   // A column with no data in any product is hidden (checked across the whole board, so screens stay consistent)
@@ -697,7 +697,7 @@ export default function AdminPricing() {
   const wrap = twoCols ? { whiteSpace: 'normal', lineHeight: 1.15, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'break-word' } : {};
 
   return (
-   <div style={{ position: 'fixed', inset: 0, background: '#04122b', zIndex: 1000, display: 'flex', flexDirection: 'column', fontFamily: "'Inter','Segoe UI',sans-serif" }}>
+   <div style={{ position: 'fixed', inset: 0, background: '#141414', zIndex: 1000, display: 'flex', flexDirection: 'column', fontFamily: "'Inter','Segoe UI',sans-serif" }}>
     <TvTopBar height={HDR_H} date={date} live={rows2.length} countdown={countdown} textScale={tvScale} onTextScale={changeTvScale} onExport={viewOnly ? undefined : exportBoard}
      page={cur2} pages={pages2} pageCountdown={tv2Countdown}
      progressPct={pages2 > 1 ? ((TV2_PAGE_SEC - tv2Countdown) / TV2_PAGE_SEC) * 100 : null}
@@ -712,9 +712,9 @@ export default function AdminPricing() {
      {rows2.length === 0 ? (
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fcd34d', fontFamily: mono, fontSize: 24, fontWeight: 800, letterSpacing: 2 }}>NO PRICES AVAILABLE</div>
      ) : panels.map((pRows, pi) => (
-      <div key={pi} style={{ flex: 1, minWidth: 0, background: '#0a2a5e', border: '2px solid #1e4f9a', borderRadius: 6, overflow: 'hidden', boxShadow: '0 0 0 4px #020b1c, 0 10px 30px rgba(0,0,0,0.5)' }}>
+      <div key={pi} style={{ flex: 1, minWidth: 0, background: '#1A1A1A', border: '2px solid #333333', borderRadius: 6, overflow: 'hidden', boxShadow: '0 0 0 4px #0A0A0A, 0 10px 30px rgba(0,0,0,0.5)' }}>
        {/* Column headers */}
-       <div style={{ display: 'grid', gridTemplateColumns: COLS, height: COLHDR_H, alignItems: 'center', background: 'linear-gradient(180deg, #fcd34d, #f59e0b)', color: '#0a1f45', fontWeight: 900, fontSize: HFS, letterSpacing: 1, fontFamily: mono, textTransform: 'uppercase' }}>
+       <div style={{ display: 'grid', gridTemplateColumns: COLS, height: COLHDR_H, alignItems: 'center', background: '#262626', color: '#E7E5E4', borderBottom: '2px solid #D97706', fontWeight: 800, fontSize: HFS, letterSpacing: 1, fontFamily: mono, textTransform: 'uppercase' }}>
         {cols2.map(d => <div key={d.h} style={{ ...cell, textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center' }}>{d.h}</div>)}
        </div>
        {/* Rows */}
@@ -722,7 +722,7 @@ export default function AdminPricing() {
         const isToday = it.date === today;
         const srNo = cur2 * perPage + ri + 1;   // continues across screens
         return (
-         <div key={it.product._id} style={{ display: 'grid', gridTemplateColumns: COLS, height: ROW_H2, alignItems: 'center', background: ri % 2 ? '#0d3470' : '#0b2c62', borderTop: '1px solid rgba(147,197,253,0.12)', fontFamily: mono, fontSize: FS, fontWeight: 400, color: '#e0f2fe', fontVariantNumeric: 'tabular-nums' }}>
+         <div key={it.product._id} style={{ display: 'grid', gridTemplateColumns: COLS, height: ROW_H2, alignItems: 'center', background: ri % 2 ? '#1F1F1F' : '#1A1A1A', borderTop: '1px solid rgba(214,211,209,0.12)', fontFamily: mono, fontSize: FS, fontWeight: 400, color: '#E7E5E4', fontVariantNumeric: 'tabular-nums' }}>
           {cols2.map((d, ci) => (
            <div key={d.h} title={d.wrap ? String(d.get(it, srNo) || '') : undefined}
             style={{ ...cell, ...(d.wrap ? wrap : {}), textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center', ...(d.st || {}),
@@ -733,7 +733,7 @@ export default function AdminPricing() {
              // date in normal size, time a little smaller: "09 Dec 10:45 AM"
              const [dd, mm, ...t] = String(d.get(it, srNo)).split(' ');
              return <>{dd} {mm}{t.length > 0 && <span style={{ fontSize: '0.72em', marginLeft: '0.35em' }}>{t.join(' ')}</span>}</>;
-            })() : d.get(it, srNo) ? properCase(String(d.get(it, srNo))) : <span style={{ color: 'rgba(147,197,253,0.35)' }}>—</span>}
+            })() : d.get(it, srNo) ? properCase(String(d.get(it, srNo))) : <span style={{ color: 'rgba(214,211,209,0.35)' }}>—</span>}
             {d.price && <TrendArrow item={it} />}
            </div>
           ))}
@@ -746,8 +746,8 @@ export default function AdminPricing() {
 
 
     {/* Live ribbon (bottom of the screen) */}
-    <div style={{ height: TICK_H, flexShrink: 0, background: 'linear-gradient(90deg, #f59e0b, #fbbf24)', borderTop: '2px solid #fcd34d', display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
-     <span style={{ flexShrink: 0, background: '#0b3f8c', color: '#fff', fontSize: 12, fontWeight: 900, letterSpacing: 1, padding: '8px 14px', zIndex: 1 }}>● LIVE</span>
+    <div style={{ height: TICK_H, flexShrink: 0, background: '#F59E0B', borderTop: '1px solid #FBBF24', display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
+     <span style={{ flexShrink: 0, background: '#1C1C1E', color: '#fff', fontSize: 12, fontWeight: 900, letterSpacing: 1, padding: '8px 14px', zIndex: 1 }}>● LIVE</span>
      <div style={{ flex: 1, overflow: 'hidden' }}><PriceTicker items={latestItems} notice={ribbonText} /></div>
     </div>
 
@@ -784,11 +784,11 @@ export default function AdminPricing() {
   const HEAD_H = 32, ROW_H = 28, ROW_H2L = 40;   // row grows to 2 lines when text needs it
   // Card columns — each card shows only the ones it has data for
   const DEF1 = [
-   { h: 'MAKE',   get: it => ((it.product.make || '') + stockTag(it.product)).trim(),        w: 'minmax(0,1.4fr)', st: { fontSize: 13.5, fontWeight: 400, color: '#0f1f3d' } },
-   { h: 'ORIGIN', get: it => it.product.coo,         w: 'minmax(0,1fr)',   st: { color: '#475569', fontWeight: 400 } },
-   { h: 'EX',     get: it => it.ex,                  w: 'minmax(0,0.9fr)', st: { color: '#1d4ed8' } },
-   { h: 'GRADE',  get: it => it.product.grade,       w: 'minmax(0,1fr)',   st: { color: '#6d28d9', fontWeight: 400 } },
-   { h: 'PURITY', get: it => it.product.purity,      w: 'minmax(0,0.9fr)', st: { color: '#0369a1', fontWeight: 400 } },
+   { h: 'MAKE',   get: it => ((it.product.make || '') + stockTag(it.product)).trim(),        w: 'minmax(0,1.4fr)', st: { fontSize: 13.5, fontWeight: 400, color: '#1C1C1E' } },
+   { h: 'ORIGIN', get: it => it.product.coo,         w: 'minmax(0,1fr)',   st: { color: '#57534E', fontWeight: 400 } },
+   { h: 'EX',     get: it => it.ex,                  w: 'minmax(0,0.9fr)', st: { color: '#B45309' } },
+   { h: 'GRADE',  get: it => it.product.grade,       w: 'minmax(0,1fr)',   st: { color: '#B45309', fontWeight: 400 } },
+   { h: 'PURITY', get: it => it.product.purity,      w: 'minmax(0,0.9fr)', st: { color: '#B45309', fontWeight: 400 } },
    { h: 'PACK',   get: it => it.product.itemPackage, w: 'minmax(0,1fr)',   st: { color: '#065f46' } },
   ];
   // Fixed grid: 4 columns × 3 rows of equal-size cards (12 per page).
@@ -882,7 +882,7 @@ export default function AdminPricing() {
   const liveCount = latestItems.filter(i => i.price !== null).length;
 
   return (
-   <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at top, #123a78 0%, #0a1f45 60%, #07162f 100%)', zIndex: 1000, display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: "'Segoe UI','Inter',Arial,sans-serif" }}>
+   <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at top, #262626 0%, #1C1C1E 60%, #111111 100%)', zIndex: 1000, display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: "'Segoe UI','Inter',Arial,sans-serif" }}>
 
     <TvTopBar height={TOP_BAR_H} date={date} live={liveCount} countdown={countdown} onExport={exportBoard}
      page={curPage} pages={totalPages} pageCountdown={tvCountdown} progressPct={progressPct}
@@ -896,23 +896,23 @@ export default function AdminPricing() {
     <div style={{ flex: 1, padding: `${PAD_V / 2}px 10px`, minHeight: 0 }}>
      {allGroups.length === 0
       ? (
-       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#93c5fd' }}>
+       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: '#D6D3D1' }}>
         <div style={{ width: 90, height: 90, background: '#fff', borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.9 }}>
          <img src="/logo.png" alt="" style={{ width: 72 }} />
         </div>
-        <div style={{ fontSize: 22, fontWeight: 700, color: '#e0f2fe' }}>No prices available</div>
-        <div style={{ fontSize: 14, color: '#7dd3fc' }}>Prices will appear here automatically as soon as they are updated.</div>
+        <div style={{ fontSize: 22, fontWeight: 700, color: '#FDEFD7' }}>No prices available</div>
+        <div style={{ fontSize: 14, color: '#D6D3D1' }}>Prices will appear here automatically as soon as they are updated.</div>
        </div>
       ) : <>
        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0,1fr))`, gridTemplateRows: `repeat(${GRID_ROWS}, ${cellH}px)`, gap: GAP, height: availH, overflow: 'hidden' }}>
         {pageCards1.map(({ key, group, items: gItems, total, part, L }) => (
            <div key={key} style={{ background: '#ffffff', borderRadius: 10, overflow: 'hidden', boxShadow: '0 6px 18px rgba(0,0,0,0.30)', height: cellH, minWidth: 0 }}>
             {/* Header */}
-            <div style={{ height: HEAD_H, background: 'linear-gradient(90deg, #0b3f8c, #1d6fd1)', padding: '0 11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-             <span style={{ fontWeight: 400, color: '#fff', fontSize: 14, letterSpacing: 0.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={group}>{properCase(group)}{part && <span style={{ color: '#bae6fd', fontWeight: 700, marginLeft: 6 }}>({part})</span>}</span>
+            <div style={{ height: HEAD_H, background: '#1C1C1E', padding: '0 11px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+             <span style={{ fontWeight: 400, color: '#fff', fontSize: 14, letterSpacing: 0.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={group}>{properCase(group)}{part && <span style={{ color: '#E7E5E4', fontWeight: 700, marginLeft: 6 }}>({part})</span>}</span>
              <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, marginLeft: 6 }}>
               {L.oneDate && <span style={{ fontSize: 11, color: '#fde68a', fontWeight: 800, whiteSpace: 'nowrap' }}>{L.oneDate}</span>}
-              <span style={{ fontSize: 11, color: '#0b3f8c', background: '#bae6fd', padding: '1px 8px', borderRadius: 99, fontWeight: 800 }}>{total}</span>
+              <span style={{ fontSize: 11, color: '#1C1C1E', background: '#E7E5E4', padding: '1px 8px', borderRadius: 99, fontWeight: 800 }}>{total}</span>
              </span>
             </div>
             {(() => {
@@ -922,7 +922,7 @@ export default function AdminPricing() {
              return (
               <div style={{ zoom: scale }}>
                {/* Column headers (only the columns this card uses) */}
-               <div style={{ display: 'grid', gridTemplateColumns: grid, columnGap: CGAP, alignItems: 'center', height: colhdrH, padding: `0 ${CARD_PAD}px`, background: '#e8f0fb', lineHeight: 1.1, borderBottom: '1px solid #d6e2f3', fontSize: 9.5, fontWeight: 800, color: '#0b3f8c', letterSpacing: 0.6, textTransform: 'uppercase' }}>
+               <div style={{ display: 'grid', gridTemplateColumns: grid, columnGap: CGAP, alignItems: 'center', height: colhdrH, padding: `0 ${CARD_PAD}px`, background: '#F5F5F4', lineHeight: 1.1, borderBottom: '1px solid #E7E5E4', fontSize: 9.5, fontWeight: 800, color: '#1C1C1E', letterSpacing: 0.6, textTransform: 'uppercase' }}>
                 {cols.map(d => <span key={d.h} style={{ ...wrapS, textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center' }}>{d.h}</span>)}
                 {hasCost && <span style={{ ...cellS, textAlign: 'center' }}>COST ₹</span>}
                 <span style={{ ...cellS, textAlign: 'center' }}>{mktHdr}</span>
@@ -932,14 +932,14 @@ export default function AdminPricing() {
                </div>
                {/* Rows */}
                {gItems.map((item, idx) => (
-                <div key={item.product._id} style={{ display: 'grid', gridTemplateColumns: grid, columnGap: CGAP, alignItems: 'center', height: rowH(item), padding: `0 ${CARD_PAD}px`, borderTop: idx ? '1px solid #e6edf7' : 'none', background: idx % 2 ? '#f3f7fd' : '#fff', fontSize: 12, fontWeight: 400, fontVariantNumeric: 'tabular-nums' }}>
+                <div key={item.product._id} style={{ display: 'grid', gridTemplateColumns: grid, columnGap: CGAP, alignItems: 'center', height: rowH(item), padding: `0 ${CARD_PAD}px`, borderTop: idx ? '1px solid #EEEBE8' : 'none', background: idx % 2 ? '#FAFAF9' : '#fff', fontSize: 12, fontWeight: 400, fontVariantNumeric: 'tabular-nums' }}>
                  {cols.map(d => (
-                  <span key={d.h} title={d.get(item) || ''} style={{ ...wrapS, textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center', ...d.st, ...(d.get(item) ? {} : { color: '#cbd5e1' }) }}>{properCase(d.get(item) || '—')}</span>
+                  <span key={d.h} title={d.get(item) || ''} style={{ ...wrapS, textAlign: LEFT_COLS.has(d.h) ? 'left' : 'center', ...d.st, ...(d.get(item) ? {} : { color: '#D6D3D1' }) }}>{properCase(d.get(item) || '—')}</span>
                  ))}
-                 {hasCost && <span style={{ fontSize: 13, fontWeight: 400, color: '#475569', whiteSpace: 'nowrap', textAlign: 'center' }}>{item.cost != null ? `₹${Number(item.cost).toLocaleString()}` : '—'}</span>}
+                 {hasCost && <span style={{ fontSize: 13, fontWeight: 400, color: '#57534E', whiteSpace: 'nowrap', textAlign: 'center' }}>{item.cost != null ? `₹${Number(item.cost).toLocaleString()}` : '—'}</span>}
                  <span style={{ fontSize: 18, fontWeight: 400, color: '#15803d', letterSpacing: -0.3, whiteSpace: 'nowrap', textAlign: 'center' }}>₹{item.price.toLocaleString()}<TrendArrow item={item} /></span>
-                 {hasTarget && <span style={{ fontSize: 13, fontWeight: 400, color: '#7c3aed', whiteSpace: 'nowrap', textAlign: 'center' }}>{tgtOf(item) ? `₹${tgtOf(item)}` : '—'}</span>}
-                 {showUnit && <span style={{ fontSize: 11, fontWeight: 400, color: '#0369a1', background: '#e0f2fe', borderRadius: 4, textAlign: 'center', padding: '1px 0' }}>{properCase(item.product.unit)}</span>}
+                 {hasTarget && <span style={{ fontSize: 13, fontWeight: 400, color: '#B45309', whiteSpace: 'nowrap', textAlign: 'center' }}>{tgtOf(item) ? `₹${tgtOf(item)}` : '—'}</span>}
+                 {showUnit && <span style={{ fontSize: 11, fontWeight: 400, color: '#B45309', background: '#FDEFD7', borderRadius: 4, textAlign: 'center', padding: '1px 0' }}>{properCase(item.product.unit)}</span>}
                  {showDate && <span style={{ fontSize: 11, fontWeight: 400, color: '#b45309', whiteSpace: 'nowrap', textAlign: 'center' }}>{fmtDate(item.updatedAt || item.date) || ''}</span>}
                 </div>
                ))}
@@ -954,7 +954,7 @@ export default function AdminPricing() {
         <div style={{ height: DOTS_H, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
          {Array.from({ length: totalPages }).map((_, i) => (
           <button key={i} onClick={() => { setTvPage(i); setTvCountdown(TV_PAGE_SEC); }}
-           style={{ width: i === curPage ? 26 : 9, height: 9, borderRadius: 5, background: i === curPage ? '#38bdf8' : 'rgba(186,230,253,0.35)', border: 'none', cursor: 'pointer', transition: 'all 0.3s', padding: 0 }} />
+           style={{ width: i === curPage ? 26 : 9, height: 9, borderRadius: 5, background: i === curPage ? '#FBBF24' : 'rgba(231,229,228,0.35)', border: 'none', cursor: 'pointer', transition: 'all 0.3s', padding: 0 }} />
          ))}
         </div>
        )}
@@ -962,8 +962,8 @@ export default function AdminPricing() {
     </div>
 
     {/* Live ribbon (bottom of the screen) */}
-    <div style={{ flexShrink: 0, background: 'linear-gradient(90deg, #f59e0b, #fbbf24)', borderTop: '2px solid #fcd34d', display: 'flex', alignItems: 'center' }}>
-     <span style={{ flexShrink: 0, background: '#0b3f8c', color: '#fff', fontSize: 12, fontWeight: 900, letterSpacing: 1, padding: '10px 14px', zIndex: 1 }}>● LIVE</span>
+    <div style={{ flexShrink: 0, background: '#F59E0B', borderTop: '1px solid #FBBF24', display: 'flex', alignItems: 'center' }}>
+     <span style={{ flexShrink: 0, background: '#1C1C1E', color: '#fff', fontSize: 12, fontWeight: 900, letterSpacing: 1, padding: '10px 14px', zIndex: 1 }}>● LIVE</span>
      <div style={{ flex: 1, overflow: 'hidden' }}><PriceTicker items={latestItems} notice={ribbonText} /></div>
     </div>
     <style>{`@keyframes tvpulse{0%,100%{opacity:1}50%{opacity:.25}}`}</style>
@@ -977,21 +977,21 @@ export default function AdminPricing() {
    {/* ── Sticky compact header row ── */}
    <div className="sticky-page-header">
    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'nowrap' }}>
-    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1a3a6b', flexShrink: 0 }}>Dashboard</h2>
+    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#1C1C1E', flexShrink: 0 }}>Dashboard</h2>
     <div style={{ flex: 1 }} />
 
     {/* Inline stats */}
-    <span style={{ fontSize: 12, color: '#6b7280', flexShrink: 0 }}>Total: <strong style={{ color: '#1a3a6b' }}>{Object.keys(grouped).length}</strong></span>
-    <span style={{ fontSize: 12, color: countdown <= 10 ? '#dc2626' : '#9ca3af', flexShrink: 0 }}>↻ {countdown}s</span>
+    <span style={{ fontSize: 12, color: '#78716C', flexShrink: 0 }}>Total: <strong style={{ color: '#1C1C1E' }}>{Object.keys(grouped).length}</strong></span>
+    <span style={{ fontSize: 12, color: countdown <= 10 ? '#dc2626' : '#A8A29E', flexShrink: 0 }}>↻ {countdown}s</span>
 
     {/* Date */}
     <input type="date" value={date} onChange={e => setDate(e.target.value)} max={today}
-     style={{ padding: '6px 9px', border: '1.5px solid #e5e7eb', borderRadius: 7, fontSize: 12, flexShrink: 0 }} />
+     style={{ padding: '6px 9px', border: '1.5px solid #E7E5E4', borderRadius: 7, fontSize: 12, flexShrink: 0 }} />
 
     {/* Group filter */}
     <div style={{ position: 'relative', flexShrink: 0 }} ref={groupDDRef}>
      <button onClick={() => setShowGroupDD(v => !v)}
-      style={{ padding: '6px 12px', border: `1.5px solid ${filterGroups.size ? '#1a3a6b' : '#e5e7eb'}`, borderRadius: 7, fontSize: 12, background: '#fff', cursor: 'pointer', color: filterGroups.size ? '#1a3a6b' : '#9ca3af', fontWeight: filterGroups.size ? 600 : 400, whiteSpace: 'nowrap' }}>
+      style={{ padding: '6px 12px', border: `1.5px solid ${filterGroups.size ? '#1C1C1E' : '#E7E5E4'}`, borderRadius: 7, fontSize: 12, background: '#fff', cursor: 'pointer', color: filterGroups.size ? '#1C1C1E' : '#A8A29E', fontWeight: filterGroups.size ? 600 : 400, whiteSpace: 'nowrap' }}>
       {filterGroups.size === 0 ? 'All Groups' : `${filterGroups.size} group${filterGroups.size > 1 ? 's' : ''}`} ▾
      </button>
      {showGroupDD && (() => {
@@ -1005,27 +1005,27 @@ export default function AdminPricing() {
        return n;
       });
       return (
-      <div style={{ position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 200, background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', width: 250, overflow: 'hidden' }}>
-       <div style={{ padding: 8, borderBottom: '1px solid #f3f4f6' }}>
+      <div style={{ position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 200, background: '#fff', border: '1.5px solid #E7E5E4', borderRadius: 10, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', width: 250, overflow: 'hidden' }}>
+       <div style={{ padding: 8, borderBottom: '1px solid #F5F5F4' }}>
         <div style={{ position: 'relative' }}>
-         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2.4" strokeLinecap="round" style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#A8A29E" strokeWidth="2.4" strokeLinecap="round" style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)' }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
          <input value={groupSearch} onChange={e => setGroupSearch(e.target.value)} placeholder="Search group…" autoFocus
-          style={{ width: '100%', boxSizing: 'border-box', padding: '6px 26px 6px 28px', border: '1.5px solid #e5e7eb', borderRadius: 7, fontSize: 12, outline: 'none' }} />
-         {groupSearch && <button onClick={() => setGroupSearch('')} title="Clear search" style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: 2 }}>✕</button>}
+          style={{ width: '100%', boxSizing: 'border-box', padding: '6px 26px 6px 28px', border: '1.5px solid #E7E5E4', borderRadius: 7, fontSize: 12, outline: 'none' }} />
+         {groupSearch && <button onClick={() => setGroupSearch('')} title="Clear search" style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#A8A29E', cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: 2 }}>✕</button>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 7 }}>
-         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: shown.length ? 'pointer' : 'default', fontSize: 12, fontWeight: 700, color: '#1a3a6b', padding: '0 4px' }}>
-          <input type="checkbox" checked={allOn} disabled={!shown.length} ref={el => { if (el) el.indeterminate = someOn; }} onChange={toggleAll} style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 14, height: 14 }} />
+         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: shown.length ? 'pointer' : 'default', fontSize: 12, fontWeight: 700, color: '#1C1C1E', padding: '0 4px' }}>
+          <input type="checkbox" checked={allOn} disabled={!shown.length} ref={el => { if (el) el.indeterminate = someOn; }} onChange={toggleAll} style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 14, height: 14 }} />
           {q ? `Select all results (${shown.length})` : `Select all (${groups.length})`}
          </label>
          {filterGroups.size > 0 && <button onClick={() => setFilterGroups(new Set())} style={{ fontSize: 11, color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Clear ({filterGroups.size})</button>}
         </div>
        </div>
        <div style={{ maxHeight: 260, overflowY: 'auto', padding: '4px 0' }}>
-        {shown.length === 0 && <div style={{ padding: '10px 12px', fontSize: 12, color: '#9ca3af' }}>No group matches “{groupSearch}”</div>}
+        {shown.length === 0 && <div style={{ padding: '10px 12px', fontSize: 12, color: '#A8A29E' }}>No group matches “{groupSearch}”</div>}
         {shown.map(g => (
-         <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', cursor: 'pointer', fontSize: 12, background: filterGroups.has(g) ? '#f0f5ff' : 'transparent', color: filterGroups.has(g) ? '#1a3a6b' : '#374151' }}>
-          <input type="checkbox" checked={filterGroups.has(g)} onChange={() => toggleGroup(g)} style={{ accentColor: '#1a3a6b', cursor: 'pointer', width: 14, height: 14, flexShrink: 0 }} />
+         <label key={g} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', cursor: 'pointer', fontSize: 12, background: filterGroups.has(g) ? '#FEF7EC' : 'transparent', color: filterGroups.has(g) ? '#1C1C1E' : '#44403C' }}>
+          <input type="checkbox" checked={filterGroups.has(g)} onChange={() => toggleGroup(g)} style={{ accentColor: '#1C1C1E', cursor: 'pointer', width: 14, height: 14, flexShrink: 0 }} />
           {g}
          </label>
         ))}
@@ -1039,24 +1039,24 @@ export default function AdminPricing() {
     {/* Actions menu: Export, Refresh, Ribbon, Price Board 1 & 2 */}
     <div style={{ position: 'relative', flexShrink: 0 }} ref={ribbonRef}>
      <button onClick={() => { setShowMenu(v => !v); setShowRibbonEd(false); }} title="Actions" aria-label="Actions"
-      style={{ position: 'relative', width: 34, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: showMenu || showRibbonEd ? 'linear-gradient(135deg,#1d58a8,#0e9f7a)' : '#fff', color: showMenu || showRibbonEd ? '#fff' : '#1d58a8', border: `1.5px solid ${showMenu || showRibbonEd ? 'transparent' : '#c7d7fa'}`, borderRadius: 8, cursor: 'pointer', padding: 0, boxShadow: '0 1px 4px rgba(15,40,80,0.08)' }}>
+      style={{ position: 'relative', width: 34, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', background: showMenu || showRibbonEd ? '#D97706' : '#fff', color: showMenu || showRibbonEd ? '#fff' : '#B45309', border: `1.5px solid ${showMenu || showRibbonEd ? 'transparent' : '#F2D29B'}`, borderRadius: 8, cursor: 'pointer', padding: 0, boxShadow: '0 1px 4px rgba(28,28,30,0.08)' }}>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>
       {ribbonText && <span style={{ position: 'absolute', top: -4, right: -4, width: 9, height: 9, borderRadius: 99, background: '#f59e0b', border: '2px solid #fff' }} />}
      </button>
      {showMenu && !showRibbonEd && (
-      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 300, width: 210, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, boxShadow: '0 14px 36px rgba(15,40,80,0.18)', padding: 6 }}>
+      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 300, width: 210, background: '#fff', border: '1px solid #E7E5E4', borderRadius: 12, boxShadow: '0 14px 36px rgba(28,28,30,0.18)', padding: 6 }}>
        {[
         { icon: '↓', label: 'Export CSV', color: '#16a34a', bg: '#f0fdf4', act: () => { setShowMenu(false); exportPrices(); } },
-        { icon: '↻', label: 'Refresh', color: '#1d58a8', bg: '#eff6ff', act: () => { setShowMenu(false); loadData(); } },
+        { icon: '↻', label: 'Refresh', color: '#B45309', bg: '#FEF7EC', act: () => { setShowMenu(false); loadData(); } },
         { icon: '📢', label: 'Ribbon announcement', color: '#92400e', bg: '#fef3c7', dot: !!ribbonText, act: () => { setRibbonDraft(ribbonText); setShowMenu(false); setShowRibbonEd(true); } },
-        { icon: '📺', label: 'Price Board 1', color: '#0b3f8c', bg: '#e0ecff', sep: true, act: () => { keepAwakeOn(); setShowMenu(false); setTvMode(true); } },
-        { icon: '✈️', label: 'Price Board 2', color: '#0e7490', bg: '#e0f7fd', act: () => { keepAwakeOn(); setShowMenu(false); setTv2Mode(true); } },
+        { icon: '📺', label: 'Price Board 1', color: '#1C1C1E', bg: '#FDEFD7', sep: true, act: () => { keepAwakeOn(); setShowMenu(false); setTvMode(true); } },
+        { icon: '✈️', label: 'Price Board 2', color: '#B45309', bg: '#FDEFD7', act: () => { keepAwakeOn(); setShowMenu(false); setTv2Mode(true); } },
        ].filter(Boolean).map(it => (
         <Fragment key={it.label}>
-         {it.sep && <div style={{ height: 1, background: '#eef2f7', margin: '4px 6px' }} />}
+         {it.sep && <div style={{ height: 1, background: '#F5F5F4', margin: '4px 6px' }} />}
          <button onClick={it.act}
-          onMouseEnter={e => { e.currentTarget.style.background = '#f5f8fd'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '7px 8px', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 12.5, fontWeight: 600, color: '#1f2937' }}>
+          onMouseEnter={e => { e.currentTarget.style.background = '#FAF8F5'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+          style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: '7px 8px', background: 'transparent', border: 'none', borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontSize: 12.5, fontWeight: 600, color: '#292524' }}>
           <span style={{ width: 26, height: 26, borderRadius: 7, background: it.bg, color: it.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>{it.icon}</span>
           <span style={{ flex: 1 }}>{it.label}</span>
           {it.dot && <span title="Announcement is live" style={{ width: 7, height: 7, borderRadius: 99, background: '#f59e0b' }} />}
@@ -1066,15 +1066,15 @@ export default function AdminPricing() {
       </div>
      )}
      {showRibbonEd && (
-      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 300, width: 340, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, boxShadow: '0 14px 36px rgba(15,40,80,0.18)', padding: 12 }}>
-       <div style={{ fontSize: 12, fontWeight: 800, color: '#1a3a6b', marginBottom: 2 }}>📢 TV ribbon announcement</div>
-       <div style={{ fontSize: 11, color: '#6b7280', marginBottom: 8 }}>Shown first on the gold ribbon of Price Board 1 &amp; 2. One message per line.</div>
+      <div style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 300, width: 340, background: '#fff', border: '1px solid #E7E5E4', borderRadius: 12, boxShadow: '0 14px 36px rgba(28,28,30,0.18)', padding: 12 }}>
+       <div style={{ fontSize: 12, fontWeight: 800, color: '#1C1C1E', marginBottom: 2 }}>📢 TV ribbon announcement</div>
+       <div style={{ fontSize: 11, color: '#78716C', marginBottom: 8 }}>Shown first on the gold ribbon of Price Board 1 &amp; 2. One message per line.</div>
        <textarea value={ribbonDraft} onChange={e => setRibbonDraft(e.target.value)} rows={4} autoFocus
         placeholder={'e.g. Office closed on Saturday\nNew ACETONE stock arrived at Bhiwandi'}
-        style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1.5px solid #e2e8f0', borderRadius: 8, fontSize: 12.5, fontFamily: 'inherit', resize: 'vertical', outline: 'none' }} />
+        style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1.5px solid #E7E5E4', borderRadius: 8, fontSize: 12.5, fontFamily: 'inherit', resize: 'vertical', outline: 'none' }} />
        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
         <button onClick={() => saveRibbon(ribbonDraft)} disabled={ribbonSaving}
-         style={{ flex: 1, padding: '7px', background: 'linear-gradient(135deg,#1d58a8,#0e9f7a)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
+         style={{ flex: 1, padding: '7px', background: '#D97706', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer' }}>
          {ribbonSaving ? 'Saving…' : 'Save & show'}
         </button>
         {ribbonText && (
